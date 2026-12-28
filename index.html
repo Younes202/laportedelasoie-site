@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Porte de la Soie Commerce SARL AU | Sourcing &amp; Négoce International Chine – Maroc</title>
+  <meta name="description" content="La Porte de la Soie Commerce SARL AU (Casablanca) — Bureau de sourcing direct en Chine (Hangzhou &amp; Yiwu), contrôle qualité vidéo sur site et fret maritime &amp; aérien vers le Maroc.">
+  <meta name="theme-color" content="#050a1a">
+  <link rel="canonical" href="https://laportedelasoie.casa/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="La Porte de la Soie Commerce">
+  <meta property="og:description" content="Importez directement des usines chinoises vers le Maroc avec un partenaire sur place.">
+  <meta property="og:url" content="https://laportedelasoie.casa/">
+  <meta property="og:image" content="https://laportedelasoie.casa/assets/logo.png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Marcellus&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalogue" data-i18n="x.skip">Aller au catalogue</a>
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="brand" href="#accueil" aria-label="La Porte de la Soie Commerce">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Porte de la Soie</span>
+    </a>
+    <nav aria-label="Navigation">
+      <a href="#expertise" data-i18n="nav.expertise">Expertise</a>
+      <a href="#usines" data-i18n="nav.hubs">Pôles Chine</a>
+      <a href="#catalogue" data-i18n="nav.catalog">Catalogue</a>
+      <a href="#direction" data-i18n="nav.leadership">Direction</a>
+      <a href="#cotation" data-i18n="nav.quote">Cotation</a>
+    </nav>
+    <div class="top-end">
+      <div class="lang" role="group" aria-label="Langue / اللغة">
+        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
+        <button type="button" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
+      </div>
+      <a class="btn btn-gold btn-small" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    </div>
+  </header>
+
+  <div class="hud" id="hud" aria-hidden="true">
+    <span data-i18n="x.from">Chine</span>
+    <span class="hud-line"><i></i></span>
+    <span data-i18n="x.to">Casablanca</span>
+    <b id="hudPhase"></b>
+  </div>
+
+  <main>
+    <div id="voyage">
+      <section class="stage hero" id="accueil" data-side="1">
+        <div class="copy">
+          <h1 data-i18n="hero.title">Importez directement des usines chinoises vers le Maroc avec un partenaire sur place.</h1>
+          <p data-i18n="hero.subtitle">Basée à Casablanca et implantée au cœur des pôles industriels de Hangzhou et Yiwu, La Porte de la Soie Commerce SARL AU sécurise vos achats B2B : négociation directe usine, contrôle qualité vidéo avant paiement et expédition vers Casablanca et Tanger Med.</p>
+          <div class="actions">
+            <a class="btn btn-gold" href="#cotation" data-i18n="hero.ctaPrimary">Demander une cotation gratuite</a>
+            <a class="btn btn-line" href="#expertise" data-i18n="x.enter">Franchir la porte</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="stage" id="expertise" data-side="1">
+        <div class="copy">
+          <h2 data-i18n="exp.p3Title">Négociation Directe Usine</h2>
+          <p data-i18n="exp.p3Desc"></p>
+        </div>
+      </section>
+
+      <section class="stage" data-side="-1">
+        <div class="copy">
+          <h2 data-i18n="exp.p2Title">Preuve Vidéo Avant Solde</h2>
+          <p data-i18n="exp.p2Desc"></p>
+        </div>
+      </section>
+
+      <section class="stage" data-side="1">
+        <div class="copy">
+          <h2 data-i18n="exp.p4Title">Consolidation LCL &amp; FCL</h2>
+          <p data-i18n="exp.p4Desc"></p>
+        </div>
+      </section>
+
+      <section class="stage crossing" data-side="0">
+        <div class="day">
+          <span class="day-label" data-i18n="x.day">Jour</span>
+          <span class="day-num" id="dayNum" dir="ltr">1</span>
+          <span class="day-note" data-i18n="x.transit">Fret maritime vers le Maroc : environ 28 à 35 jours</span>
+        </div>
+      </section>
+
+      <section class="stage" data-side="1">
+        <div class="copy">
+          <h2 data-i18n="exp.p1Title">Double Ancrage Légal</h2>
+          <p data-i18n="exp.p1Desc"></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="film day-bg">
+      <div class="wrap">
+        <h2 data-i18n="exp.title">La rigueur d'un bureau d'achat local, la sécurité d'une structure marocaine.</h2>
+        <div class="screen" data-tilt>
+          <video id="film" src="assets/video-presentation.mp4" poster="assets/video-poster.jpg" muted loop playsinline controls preload="metadata"></video>
+        </div>
+        <dl class="facts">
+          <div><dt data-i18n="kpi.legalTitle">Casablanca SARL AU</dt><dd data-i18n="kpi.legalSub">Société marocaine enregistrée</dd></div>
+          <div><dt data-i18n="kpi.chinaTitle">Hangzhou &amp; Yiwu</dt><dd data-i18n="kpi.chinaSub">Équipe terrain permanente</dd></div>
+          <div><dt data-i18n="kpi.factoryTitle">Prix Direct Usine</dt><dd data-i18n="kpi.factorySub">Conditions EXW / FOB</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="globe" id="usines">
+      <div class="globe-touch" id="globeTouch" aria-hidden="true"></div>
+      <div class="pin" id="pinHub" aria-hidden="true"></div>
+      <div class="pin pin-ma" id="pinTanger" aria-hidden="true" data-i18n="x.tanger">Tanger Med</div>
+      <div class="pin pin-ma pin-low" id="pinCasa" aria-hidden="true" data-i18n="x.to">Casablanca</div>
+      <div class="wrap globe-grid">
+        <div class="globe-copy">
+          <h2 data-i18n="hubs.title">Accès direct aux 4 grands pôles de fabrication chinois</h2>
+          <div class="tabs" id="hubTabs">
+            <button type="button" data-hub="yiwu" aria-pressed="true"></button>
+            <button type="button" data-hub="ningbo" aria-pressed="false"></button>
+            <button type="button" data-hub="hangzhou" aria-pressed="false"></button>
+            <button type="button" data-hub="guangzhou" aria-pressed="false"></button>
+          </div>
+          <div class="hub" aria-live="polite">
+            <h3 id="hubTitle"></h3>
+            <p class="hub-prov" id="hubProvince"></p>
+            <p id="hubDesc"></p>
+            <dl>
+              <div><dt data-i18n="hubs.specLabel">Spécialités Usines</dt><dd id="hubSpec"></dd></div>
+              <div><dt data-i18n="hubs.moqLabel">Volume &amp; Expédition</dt><dd id="hubMoq"></dd></div>
+              <div><dt data-i18n="x.freight">Acheminement</dt><dd id="hubTransit"></dd></div>
+            </dl>
+            <button type="button" class="btn btn-gold" id="hubQuote" data-i18n="hubs.cta">Lancer un sourcing depuis ce pôle</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalogue day-bg" id="catalogue">
+      <div class="wrap">
+        <h2 data-i18n="cat.title">Catalogue multi-produits directement sourcé d'usine</h2>
+        <p class="lead" data-i18n="cat.subtitle"></p>
+        <div class="filters" id="filters"></div>
+        <ul class="yard" id="yard"></ul>
+      </div>
+    </section>
+
+    <section class="sim" id="cotation">
+      <div class="wrap">
+        <h2 data-i18n="s.title">Simulez votre import et recevez votre devis en PDF</h2>
+        <p class="sim-lead" data-i18n="s.lead"></p>
+        <form id="simForm" class="sim-grid">
+          <div class="sim-fields">
+            <fieldset>
+              <legend data-i18n="s.need">Votre besoin</legend>
+              <label class="wide"><span data-i18n="s.sector"></span><select id="sSector"></select></label>
+              <label><span data-i18n="s.qty"></span><input id="sQty" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="1000" required></label>
+              <label><span data-i18n="s.price"></span><input id="sPrice" type="number" inputmode="decimal" min="0" max="10000000" step="0.01"></label>
+              <label class="wide"><span data-i18n="s.details"></span><textarea id="fDesc" rows="3" maxlength="600"></textarea></label>
+            </fieldset>
+            <fieldset class="three">
+              <legend data-i18n="s.pack">Emballage</legend>
+              <p class="wide help" data-i18n="s.packHelp"></p>
+              <label><span data-i18n="s.l"></span><input id="sL" type="number" inputmode="decimal" min="1" max="1200" step="any" value="60" required></label>
+              <label><span data-i18n="s.w"></span><input id="sW" type="number" inputmode="decimal" min="1" max="240" step="any" value="40" required></label>
+              <label><span data-i18n="s.h"></span><input id="sH" type="number" inputmode="decimal" min="1" max="270" step="any" value="40" required></label>
+              <label><span data-i18n="s.per"></span><input id="sPer" type="number" inputmode="numeric" min="1" max="100000" step="1" value="20" required></label>
+              <label><span data-i18n="s.kg"></span><input id="sKg" type="number" inputmode="decimal" min="0.1" max="2000" step="any" value="12" required></label>
+            </fieldset>
+            <fieldset class="three">
+              <legend data-i18n="s.ship">Transport</legend>
+              <label><span data-i18n="s.hub"></span><select id="sHub"></select></label>
+              <label><span data-i18n="s.port"></span><select id="sPort"><option value="casa" data-i18n="s.casa"></option><option value="tanger" data-i18n="s.tanger"></option></select></label>
+              <label><span data-i18n="s.mode"></span><select id="sMode"><option value="auto" data-i18n="s.auto"></option><option value="lcl" data-i18n="s.lcl"></option><option value="fcl20" data-i18n="s.fcl20"></option><option value="fcl40" data-i18n="s.fcl40"></option><option value="air" data-i18n="s.air"></option><option value="none" data-i18n="s.none"></option></select></label>
+            </fieldset>
+            <fieldset class="three">
+              <legend data-i18n="s.you">Vos coordonnées</legend>
+              <label><span data-i18n="form.nameLabel"></span><input id="fName" required maxlength="80" autocomplete="organization"></label>
+              <label><span data-i18n="form.cityLabel"></span><input id="fCity" required maxlength="60" autocomplete="address-level2"></label>
+              <label><span data-i18n="s.phone"></span><input id="fPhone" type="tel" maxlength="30" autocomplete="tel" dir="ltr"></label>
+            </fieldset>
+          </div>
+          <div class="sim-out">
+            <div class="box-view">
+              <svg id="boxArt" viewBox="0 0 252 200" aria-hidden="true"></svg>
+              <p id="boxText"></p>
+            </div>
+            <dl class="out" aria-live="polite">
+              <div><dt data-i18n="s.vol"></dt><dd id="outVol"></dd></div>
+              <div><dt data-i18n="s.weight"></dt><dd id="outKg"></dd></div>
+              <div><dt data-i18n="s.mode"></dt><dd id="outMode"></dd></div>
+              <div><dt data-i18n="s.time"></dt><dd id="outTime"></dd></div>
+            </dl>
+            <canvas id="paper" role="img" data-i18n-label="s.preview"></canvas>
+            <div class="sim-actions">
+              <button class="btn btn-gold" id="simPdf" type="submit" data-i18n="s.download"></button>
+              <button class="btn btn-line" id="simSend" type="submit" data-i18n="s.send"></button>
+            </div>
+            <div class="sent" id="sent" role="status" hidden>
+              <p id="sentMsg"></p>
+              <textarea id="sentText" rows="7" readonly hidden></textarea>
+              <a class="btn btn-gold" id="sentWa" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer" data-i18n="x.openWa" hidden>Ouvrir WhatsApp</a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="office">
+      <div class="wrap">
+        <div class="boss" id="direction">
+          <img src="assets/el-faris-noureddine.jpg" width="640" height="854" loading="lazy" alt="El Faris Noureddine">
+          <div>
+            <h2>El Faris Noureddine</h2>
+            <p class="role" data-i18n="dir.role">Fondateur &amp; Gérant — SARL AU</p>
+            <blockquote data-i18n="dir.bio"></blockquote>
+            <ul class="contacts">
+              <li><a href="tel:+212688571826"><bdi dir="ltr">+212 6 88 57 18 26</bdi></a></li>
+              <li><a href="mailto:stafoux321@gmail.com"><bdi dir="ltr">stafoux321@gmail.com</bdi></a></li>
+              <li><a href="https://www.instagram.com/buzzvision__" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">Instagram @buzzvision__</bdi></a></li>
+              <li><a href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer" data-i18n="dir.waCta">Discuter directement sur WhatsApp</a></li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p><strong>La Porte de la Soie Commerce — SARL AU</strong></p>
+      <p data-i18n="footer.desc"></p>
+      <a href="#accueil" data-i18n="footer.top">Haut de page ↑</a>
+    </div>
+  </footer>
+
+  <div class="callbar" id="callbar">
+    <a class="btn btn-gold" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a class="btn btn-line" href="tel:+212688571826" data-i18n="mobile.call">Appeler</a>
+  </div>
+</body>
+</html>
