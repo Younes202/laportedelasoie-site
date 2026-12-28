@@ -74,6 +74,7 @@ cats.forEach((c) => {
     state.cat = c;
     [...$('filters').children].forEach((x) => x.setAttribute('aria-pressed', x === b));
     [...$('yard').children].forEach((x) => { x.hidden = c !== 'All' && x.dataset.cat !== c; });
+    $('yard').scrollTo({ left: 0 });
   });
   $('filters').append(b);
 });
@@ -117,6 +118,20 @@ $('hubTabs').addEventListener('click', (e) => {
   world?.setHub(state.hub);
 });
 $('hubQuote').addEventListener('click', () => devis.prefill({ hub: state.hub }));
+
+/* ---------- Phone menu ---------- */
+function setMenu(open) {
+  document.querySelector('.top').classList.toggle('menu-open', open);
+  $('menuBtn').setAttribute('aria-expanded', open);
+}
+$('menuBtn').addEventListener('click', () => setMenu($('menuBtn').getAttribute('aria-expanded') !== 'true'));
+$('menu').addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.top')) setMenu(false); });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('menuBtn').getAttribute('aria-expanded') !== 'true') return;
+  setMenu(false);
+  $('menuBtn').focus();
+});
 
 /* ---------- Language ---------- */
 function setLang(lang) {
