@@ -3,14 +3,12 @@ import { tarifs, societe } from './tarifs.js';
 
 export const devisText = {
   fr: {
-    's.title': 'Simulez votre import et recevez votre devis en PDF',
-    's.lead': 'Indiquez votre besoin : le volume, le transport conseillé et le devis se mettent à jour sous vos yeux.',
+    's.lead': 'Le volume, le transport conseillé et le devis se mettent à jour pendant la saisie.',
     's.need': 'Votre besoin',
     's.sector': 'Secteur',
     's.hub': 'Pôle de sourcing',
     's.qty': 'Quantité (pièces)',
     's.price': 'Prix usine par pièce, en MAD (si connu)',
-    's.details': 'Produit et spécifications',
     's.pack': 'Emballage',
     's.packHelp': 'Valeurs d’exemple : remplacez-les par celles de votre produit si vous les connaissez.',
     's.per': 'Pièces par carton',
@@ -24,7 +22,6 @@ export const devisText = {
     's.phone': 'Téléphone (facultatif)',
     's.vol': 'Volume', 's.weight': 'Poids', 's.mode': 'Mode', 's.time': 'Délai indicatif',
     's.download': 'Télécharger mon devis (PDF)',
-    's.send': 'Envoyer sur WhatsApp',
     's.preview': 'Aperçu du devis',
     's.casa': 'Casablanca', 's.tanger': 'Tanger Med',
     doc: 'Devis estimatif', ref: 'Référence', date: 'Date', client: 'Client', city: 'Ville', phone: 'Téléphone',
@@ -43,14 +40,12 @@ export const devisText = {
     failed: 'Le PDF n’a pas pu être créé. Rechargez la page, puis réessayez.'
   },
   ar: {
-    's.title': 'احسب تكلفة استيرادك واحصل على عرض السعر بصيغة PDF',
-    's.lead': 'أدخل تفاصيل طلبك: الحجم ووسيلة الشحن المقترحة وعرض السعر يتم تحديثها مباشرة أمامك.',
+    's.lead': 'يتم تحديث الحجم ووسيلة الشحن المقترحة وعرض السعر مباشرة أثناء الكتابة.',
     's.need': 'طلبك',
     's.sector': 'القطاع',
     's.hub': 'قطب التوريد',
     's.qty': 'الكمية (قطعة)',
     's.price': 'سعر المصنع للقطعة بالدرهم (إن كان معروفاً)',
-    's.details': 'المنتج والمواصفات',
     's.pack': 'التغليف',
     's.packHelp': 'هذه قيم للمثال فقط: استبدلها بقيم منتجك إذا كنت تعرفها.',
     's.per': 'عدد القطع في الكرتون',
@@ -64,7 +59,6 @@ export const devisText = {
     's.phone': 'الهاتف (اختياري)',
     's.vol': 'الحجم', 's.weight': 'الوزن', 's.mode': 'الوسيلة', 's.time': 'المدة التقريبية',
     's.download': 'تحميل عرض السعر (PDF)',
-    's.send': 'إرسال عبر واتساب',
     's.preview': 'معاينة عرض السعر',
     's.casa': 'الدار البيضاء', 's.tanger': 'طنجة المتوسط',
     doc: 'عرض سعر تقديري', ref: 'المرجع', date: 'التاريخ', client: 'العميل', city: 'المدينة', phone: 'الهاتف',
@@ -87,6 +81,8 @@ export const devisText = {
 const WA = 'https://wa.me/message/4QGVGSIUXDRVP1';
 const $ = (id) => document.getElementById(id);
 const W = 1240, H = 1754, SCALE = 1.34;
+const LOCALE = { fr: 'fr-FR', ar: 'ar-MA', en: 'en-GB', zh: 'zh-CN' };
+const CJK = '"PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC"';
 
 /* Wraps one JPEG page in a minimal A4 PDF. The page is drawn by the browser, so Arabic keeps its correct shaping. */
 export function jpegToPdf(jpeg, w, h) {
@@ -127,7 +123,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
   logo.onload = () => refresh();
 
   const x = () => devisText[getLang()];
-  const num = (v, d = 0) => new Intl.NumberFormat(getLang() === 'ar' ? 'ar-MA' : 'fr-FR', { maximumFractionDigits: d, minimumFractionDigits: d }).format(v).replace(/\u202f/g, '\u00a0');
+  const num = (v, d = 0) => new Intl.NumberFormat(LOCALE[getLang()], { maximumFractionDigits: d, minimumFractionDigits: d }).format(v).replace(/\u202f/g, '\u00a0');
   const val = (id, min, max, fallback) => {
     const v = parseFloat($(id).value);
     return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fallback;
@@ -180,7 +176,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
   /* The devis page itself */
   function drawPaper(i, r) {
     const T = x(), rtl = getLang() === 'ar';
-    const body = rtl ? 'Cairo' : '"Albert Sans"', disp = rtl ? 'Cairo' : 'Marcellus';
+    const body = rtl ? 'Cairo' : `"Albert Sans", ${CJK}`, disp = rtl ? 'Cairo' : `Marcellus, ${CJK}`;
     const M = 84;
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
     ctx.direction = rtl ? 'rtl' : 'ltr';
@@ -198,11 +194,12 @@ export function createDevis({ getLang, sectorName, hubName }) {
       const out = [];
       for (const para of s.split('\n')) {
         let cur = '';
-        for (const word of para.split(/\s+/)) {
-          const next = cur ? `${cur} ${word}` : word;
-          if (cur && ctx.measureText(next).width > max) { out.push(cur); cur = word; } else cur = next;
+        // Chinese has no spaces: a line may break after any character, but not before closing punctuation
+        for (const word of para.match(/[\u3000-\u9fff\uff00-\uffef][\uff0c\u3002\u3001\uff1b\uff1a\uff09\u201d]*\s*|[^\s\u3000-\u9fff\uff00-\uffef]+\s*/g) ?? []) {
+          const next = cur + word;
+          if (cur && ctx.measureText(next.trimEnd()).width > max) { out.push(cur.trimEnd()); cur = word; } else cur = next;
         }
-        out.push(cur);
+        out.push(cur.trimEnd());
       }
       const show = out.slice(0, lines);
       if (out.length > lines) show[lines - 1] += ' …';
@@ -226,14 +223,14 @@ export function createDevis({ getLang, sectorName, hubName }) {
 
     row(T.client, i.name || '—', 278);
     row(T.city, i.city || '—', 316);
-    row(T.date, new Intl.DateTimeFormat(rtl ? 'ar-MA' : 'fr-FR', { dateStyle: 'long' }).format(now), 278, R);
+    row(T.date, new Intl.DateTimeFormat(LOCALE[getLang()], { dateStyle: 'long' }).format(now), 278, R);
     row(T.phone, i.phone ? `\u2066${i.phone}\u2069` : '—', 316, R);
 
     head(T.request, 396);
     let y = 456;
     row(T['s.sector'], sectorName(i.sector), y, M, W - 2 * M - 190); y += 40;
     row(T['s.hub'], hubName(i.hub), y);
-    row(T['s.qty'].replace(/ \(.*/, ''), `${num(i.qty)} ${T.pieces}`, y, R); y += 40;
+    row(T['s.qty'].replace(/\s*[(\uff08].*/, ''), `${num(i.qty)} ${T.pieces}`, y, R); y += 40;
     if (i.unitPrice > 0) { text(T.clientPrice, M, y, { size: 21, color: '#5a6379' }); text(`${num(i.unitPrice, 2)} MAD`, W - M, y, { size: 22, weight: 600, end: true }); y += 40; }
     if (i.details) y = wrap(i.details, M, y + 4, W - 2 * M, 5, { size: 21 });
 

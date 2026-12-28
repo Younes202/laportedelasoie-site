@@ -27,7 +27,7 @@
   <header class="top">
     <a class="brand" href="#accueil" aria-label="La Porte de la Soie Commerce">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-name">Porte de la Soie</span>
+      <span class="brand-text"><span class="brand-name">Porte de la Soie</span><span class="brand-sub" data-i18n="brand.sub">COMMERCE • SARL AU</span></span>
     </a>
     <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i><i></i></button>
     <nav id="menu" aria-label="Navigation">
@@ -36,13 +36,16 @@
       <a href="#catalogue" data-i18n="nav.catalog">Catalogue</a>
       <a href="#direction" data-i18n="nav.leadership">Direction</a>
       <a href="#cotation" data-i18n="nav.quote">Cotation</a>
+      <p class="menu-info"><span data-i18n="topbar.morocco"></span><span data-i18n="topbar.china"></span></p>
     </nav>
     <div class="top-end">
-      <div class="lang" role="group" aria-label="Langue / اللغة">
-        <button type="button" data-lang="fr" aria-pressed="true">FR</button>
-        <button type="button" data-lang="ar" aria-pressed="false" lang="ar">العربية</button>
-      </div>
-      <a class="btn btn-gold btn-small" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <select class="lang" id="lang" aria-label="Langue / Language / اللغة / 语言">
+        <option value="fr" lang="fr">Français</option>
+        <option value="ar" lang="ar">العربية</option>
+        <option value="en" lang="en">English</option>
+        <option value="zh" lang="zh-Hans">中文</option>
+      </select>
+      <a class="btn btn-gold btn-small" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer" data-i18n="nav.whatsapp">WhatsApp Direct</a>
     </div>
   </header>
 
@@ -56,12 +59,14 @@
   <main>
     <div id="voyage">
       <section class="stage hero" id="accueil" data-side="1">
+        <div class="strip"><span data-i18n="topbar.morocco"></span><span data-i18n="topbar.china"></span><a href="tel:+212688571826"><bdi dir="ltr">06 88 57 18 26</bdi></a></div>
         <div class="copy">
+          <p class="kicker" data-i18n="hero.badge"></p>
           <h1 data-i18n="hero.title">Importez directement des usines chinoises vers le Maroc avec un partenaire sur place.</h1>
           <p data-i18n="hero.subtitle">Basée à Casablanca et implantée au cœur des pôles industriels de Hangzhou et Yiwu, La Porte de la Soie Commerce SARL AU sécurise vos achats B2B : négociation directe usine, contrôle qualité vidéo avant paiement et expédition vers Casablanca et Tanger Med.</p>
           <div class="actions">
-            <a class="btn btn-gold" href="#cotation" data-i18n="hero.ctaPrimary">Demander une cotation gratuite</a>
-            <a class="btn btn-line" href="#expertise" data-i18n="x.enter">Franchir la porte</a>
+            <a class="btn btn-gold" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer" data-i18n="hero.ctaPrimary">Demander une cotation gratuite</a>
+            <a class="btn btn-line" href="#cotation" data-i18n="hero.ctaSecondary">Audit prix usine sous 48h</a>
           </div>
         </div>
       </section>
@@ -105,10 +110,18 @@
 
     <section class="film day-bg">
       <div class="wrap">
+        <p class="kicker" data-i18n="exp.eyebrow"></p>
         <h2 data-i18n="exp.title">La rigueur d'un bureau d'achat local, la sécurité d'une structure marocaine.</h2>
         <div class="screen" data-tilt>
           <video id="film" src="assets/video-presentation.mp4" poster="assets/video-poster.jpg" muted loop playsinline controls preload="metadata"></video>
         </div>
+        <p class="reel-sub" data-i18n="reel.sub2"></p>
+        <ul class="reel">
+          <li><b data-i18n="reel.t1"></b><span data-i18n="reel.c1"></span></li>
+          <li><b data-i18n="reel.t2"></b><span data-i18n="reel.c2"></span></li>
+          <li><b data-i18n="reel.t3"></b><span data-i18n="reel.c3"></span></li>
+        </ul>
+        <p class="reel-foot"><span data-i18n="reel.foot2"></span> <a href="https://www.instagram.com/buzzvision__" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">@buzzvision__</bdi></a></p>
         <dl class="facts">
           <div><dt data-i18n="kpi.legalTitle">Casablanca SARL AU</dt><dd data-i18n="kpi.legalSub">Société marocaine enregistrée</dd></div>
           <div><dt data-i18n="kpi.chinaTitle">Hangzhou &amp; Yiwu</dt><dd data-i18n="kpi.chinaSub">Équipe terrain permanente</dd></div>
@@ -124,6 +137,7 @@
       <div class="pin pin-ma pin-low" id="pinCasa" aria-hidden="true" data-i18n="x.to">Casablanca</div>
       <div class="wrap globe-grid">
         <div class="globe-copy">
+          <p class="kicker" data-i18n="hubs.eyebrow"></p>
           <h2 data-i18n="hubs.title">Accès direct aux 4 grands pôles de fabrication chinois</h2>
           <div class="tabs" id="hubTabs">
             <button type="button" data-hub="yiwu" aria-pressed="true"></button>
@@ -132,6 +146,7 @@
             <button type="button" data-hub="guangzhou" aria-pressed="false"></button>
           </div>
           <div class="hub" aria-live="polite">
+            <p class="hub-badge" id="hubBadge"></p>
             <h3 id="hubTitle"></h3>
             <p class="hub-prov" id="hubProvince"></p>
             <p id="hubDesc"></p>
@@ -148,6 +163,7 @@
 
     <section class="catalogue day-bg" id="catalogue">
       <div class="wrap">
+        <p class="kicker" data-i18n="cat.eyebrow"></p>
         <h2 data-i18n="cat.title">Catalogue multi-produits directement sourcé d'usine</h2>
         <p class="lead" data-i18n="cat.subtitle"></p>
         <div class="filters" id="filters"></div>
@@ -157,16 +173,18 @@
 
     <section class="sim" id="cotation">
       <div class="wrap">
-        <h2 data-i18n="s.title">Simulez votre import et recevez votre devis en PDF</h2>
+        <p class="kicker" data-i18n="form.eyebrow"></p>
+        <h2 data-i18n="form.title"></h2>
+        <p class="sim-lead" data-i18n="form.subtitle"></p>
         <p class="sim-lead" data-i18n="s.lead"></p>
         <form id="simForm" class="sim-grid">
           <div class="sim-fields">
             <fieldset>
               <legend data-i18n="s.need">Votre besoin</legend>
               <label class="wide"><span data-i18n="s.sector"></span><select id="sSector"></select></label>
-              <label><span data-i18n="s.qty"></span><input id="sQty" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="1000" required></label>
+              <label><span data-i18n="form.qtyLabel"></span><input id="sQty" data-i18n-ph="m.phQty" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="1000" required></label>
               <label><span data-i18n="s.price"></span><input id="sPrice" type="number" inputmode="decimal" min="0" max="10000000" step="0.01"></label>
-              <label class="wide"><span data-i18n="s.details"></span><textarea id="fDesc" rows="3" maxlength="600"></textarea></label>
+              <label class="wide"><span data-i18n="form.descLabel"></span><textarea id="fDesc" rows="3" maxlength="600" data-i18n-ph="m.phDesc"></textarea></label>
             </fieldset>
             <fieldset class="three">
               <legend data-i18n="s.pack">Emballage</legend>
@@ -181,12 +199,12 @@
               <legend data-i18n="s.ship">Transport</legend>
               <label><span data-i18n="s.hub"></span><select id="sHub"></select></label>
               <label><span data-i18n="s.port"></span><select id="sPort"><option value="casa" data-i18n="s.casa"></option><option value="tanger" data-i18n="s.tanger"></option></select></label>
-              <label><span data-i18n="s.mode"></span><select id="sMode"><option value="auto" data-i18n="s.auto"></option><option value="lcl" data-i18n="s.lcl"></option><option value="fcl20" data-i18n="s.fcl20"></option><option value="fcl40" data-i18n="s.fcl40"></option><option value="air" data-i18n="s.air"></option><option value="none" data-i18n="s.none"></option></select></label>
+              <label><span data-i18n="form.modeLabel"></span><select id="sMode"><option value="auto" data-i18n="s.auto"></option><option value="lcl" data-i18n="form.optLcl"></option><option value="fcl" data-i18n="form.optFcl"></option><option value="air" data-i18n="form.optAir"></option><option value="none" data-i18n="form.optSrc"></option></select></label>
             </fieldset>
             <fieldset class="three">
               <legend data-i18n="s.you">Vos coordonnées</legend>
-              <label><span data-i18n="form.nameLabel"></span><input id="fName" required maxlength="80" autocomplete="organization"></label>
-              <label><span data-i18n="form.cityLabel"></span><input id="fCity" required maxlength="60" autocomplete="address-level2"></label>
+              <label><span data-i18n="form.nameLabel"></span><input id="fName" data-i18n-ph="m.phName" required maxlength="80" autocomplete="organization"></label>
+              <label><span data-i18n="form.cityLabel"></span><input id="fCity" data-i18n-ph="m.phCity" required maxlength="60" autocomplete="address-level2"></label>
               <label><span data-i18n="s.phone"></span><input id="fPhone" type="tel" maxlength="30" autocomplete="tel" dir="ltr"></label>
             </fieldset>
           </div>
@@ -204,8 +222,10 @@
             <canvas id="paper" role="img" data-i18n-label="s.preview"></canvas>
             <div class="sim-actions">
               <button class="btn btn-gold" id="simPdf" type="submit" data-i18n="s.download"></button>
-              <button class="btn btn-line" id="simSend" type="submit" data-i18n="s.send"></button>
+              <button class="btn btn-line" id="simSend" type="submit" data-i18n="form.submit"></button>
             </div>
+            <p class="sim-note" data-i18n="form.note"></p>
+            <p class="sim-note"><b data-i18n="m.ice"></b></p>
             <div class="sent" id="sent" role="status" hidden>
               <p id="sentMsg"></p>
               <textarea id="sentText" rows="7" readonly hidden></textarea>
@@ -221,13 +241,15 @@
         <div class="boss" id="direction">
           <img src="assets/el-faris-noureddine.jpg" width="640" height="854" loading="lazy" alt="El Faris Noureddine">
           <div>
+            <p class="dir-top"><span data-i18n="dir.badge"></span><span data-i18n="m.cities"></span></p>
             <h2>El Faris Noureddine</h2>
             <p class="role" data-i18n="dir.role">Fondateur &amp; Gérant — SARL AU</p>
+            <p class="dir-loc" data-i18n="dir.loc"></p>
             <blockquote data-i18n="dir.bio"></blockquote>
             <ul class="contacts">
-              <li><a href="tel:+212688571826"><bdi dir="ltr">+212 6 88 57 18 26</bdi></a></li>
-              <li><a href="mailto:stafoux321@gmail.com"><bdi dir="ltr">stafoux321@gmail.com</bdi></a></li>
-              <li><a href="https://www.instagram.com/buzzvision__" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">Instagram @buzzvision__</bdi></a></li>
+              <li><a href="tel:+212688571826"><span data-i18n="m.tel"></span><bdi dir="ltr">+212 6 88 57 18 26</bdi></a></li>
+              <li><a href="mailto:stafoux321@gmail.com"><span data-i18n="m.mail"></span><bdi dir="ltr">stafoux321@gmail.com</bdi></a></li>
+              <li><a href="https://www.instagram.com/buzzvision__" target="_blank" rel="noopener noreferrer"><span data-i18n="m.insta"></span><bdi dir="ltr">@buzzvision__</bdi></a></li>
               <li><a href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer" data-i18n="dir.waCta">Discuter directement sur WhatsApp</a></li>
             </ul>
           </div>
@@ -241,12 +263,14 @@
     <div class="wrap">
       <p><strong>La Porte de la Soie Commerce — SARL AU</strong></p>
       <p data-i18n="footer.desc"></p>
+      <a href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer" data-i18n="m.wab">WhatsApp Business</a>
+      <a href="https://www.instagram.com/buzzvision__" target="_blank" rel="noopener noreferrer"><bdi dir="ltr">Instagram (@buzzvision__)</bdi></a>
       <a href="#accueil" data-i18n="footer.top">Haut de page ↑</a>
     </div>
   </footer>
 
   <div class="callbar" id="callbar">
-    <a class="btn btn-gold" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a class="btn btn-gold" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer" data-i18n="nav.whatsapp">WhatsApp Direct</a>
     <a class="btn btn-line" href="tel:+212688571826" data-i18n="mobile.call">Appeler</a>
   </div>
 </body>

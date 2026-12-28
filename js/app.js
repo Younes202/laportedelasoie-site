@@ -1,10 +1,10 @@
 import { translations, hubsData } from './content.js';
 import { createDevis, devisText } from './devis.js';
+import { translations2, hubs2, more, extra2, devisText2 } from './langs.js';
 
 const extra = {
   fr: {
     'x.skip': 'Aller au catalogue',
-    'x.enter': 'Franchir la porte',
     'x.from': 'Chine',
     'x.to': 'Casablanca',
     'x.tanger': 'Tanger Med',
@@ -17,7 +17,6 @@ const extra = {
   },
   ar: {
     'x.skip': 'انتقل إلى الكتالوج',
-    'x.enter': 'اعبر البوابة',
     'x.from': 'الصين',
     'x.to': 'الدار البيضاء',
     'x.tanger': 'طنجة المتوسط',
@@ -30,16 +29,20 @@ const extra = {
   }
 };
 
-Object.assign(extra.fr, devisText.fr);
-Object.assign(extra.ar, devisText.ar);
+Object.assign(translations, translations2);
+Object.assign(devisText, devisText2);
+Object.assign(extra, extra2);
+for (const [k, v] of Object.entries(hubs2)) Object.assign(hubsData[k], v);
+for (const l of Object.keys(extra)) Object.assign(extra[l], devisText[l], more[l]);
+const HTML_LANG = { fr: 'fr', ar: 'ar', en: 'en', zh: 'zh-Hans' };
 
 const products = [
-  { cat: 'Pack', place: 'Yiwu, Guangdong', color: '#9c3b2e' },
-  { cat: 'Chr', place: 'Guangzhou, Foshan', color: '#1d5a63' },
-  { cat: 'Led', place: 'Hangzhou, Zhongshan', color: '#b98a1f' },
-  { cat: 'Auto', place: 'Ningbo, Yongkang', color: '#2b3f73' },
-  { cat: 'Marine', place: 'Ningbo, Qingdao', color: '#2f6b86' },
-  { cat: 'Marine', place: 'OEM', color: '#6e2f3d' }
+  { cat: 'Pack', place: 'Yiwu • Guangdong', color: '#9c3b2e' },
+  { cat: 'Chr', place: 'Guangzhou • Foshan', color: '#1d5a63' },
+  { cat: 'Led', place: 'Hangzhou • Zhongshan', color: '#b98a1f' },
+  { cat: 'Auto', place: 'Ningbo • Yongkang', color: '#2b3f73' },
+  { cat: 'Marine', place: 'Ningbo • Qingdao', color: '#2f6b86' },
+  { cat: 'Marine', place: 'OEM • Private Label', color: '#6e2f3d' }
 ];
 const cats = ['All', 'Pack', 'Chr', 'Led', 'Auto', 'Marine'];
 
@@ -98,6 +101,7 @@ const devis = createDevis({
 /* ---------- Factory hubs ---------- */
 function renderHub() {
   const c = hubsData[state.hub][state.lang];
+  $('hubBadge').textContent = c.badge;
   $('hubTitle').textContent = c.title;
   $('hubProvince').textContent = c.province;
   $('hubDesc').textContent = c.desc;
@@ -105,7 +109,7 @@ function renderHub() {
   $('hubMoq').textContent = c.moq;
   $('hubTransit').textContent = c.transit;
   document.querySelectorAll('#hubTabs button').forEach((b) => {
-    b.textContent = extra[state.lang].hubs[b.dataset.hub];
+    b.textContent = extra[state.lang].tabs[b.dataset.hub];
     b.setAttribute('aria-pressed', b.dataset.hub === state.hub);
   });
   $('pinHub').textContent = extra[state.lang].hubs[state.hub];
@@ -136,10 +140,12 @@ document.addEventListener('keydown', (e) => {
 /* ---------- Language ---------- */
 function setLang(lang) {
   state.lang = lang;
-  document.documentElement.lang = lang;
+  document.documentElement.lang = HTML_LANG[lang];
+  document.title = extra[lang].title;
+  $('lang').value = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'); });
-  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
   [...$('sHub').options].forEach((o) => { o.textContent = extra[lang].hubs[o.value]; });
   state.phase = -1;
@@ -148,7 +154,7 @@ function setLang(lang) {
   try { localStorage.setItem('lang', lang); } catch { /* storage unavailable */ }
   world?.measure();
 }
-document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
+$('lang').addEventListener('change', (e) => setLang(e.target.value));
 
 // The first screen has its own buttons, so the phone bar waits until they are gone
 new IntersectionObserver(([e]) => $('callbar').classList.toggle('away', e.isIntersecting)).observe(document.querySelector('.hero .actions'));
@@ -188,7 +194,9 @@ function onVoyage(u, day, active) {
 
 let saved = null;
 try { saved = localStorage.getItem('lang'); } catch { /* storage unavailable */ }
-setLang(saved === 'ar' ? 'ar' : 'fr');
+// A link can open the site in one language, for example laportedelasoie.casa/?lang=zh
+const wanted = new URLSearchParams(location.search).get('lang');
+setLang([wanted, saved].find((l) => Object.hasOwn(HTML_LANG, l)) ?? 'fr');
 
 // The page stays complete without 3D: the scene only adds to it.
 import('./scene.js')

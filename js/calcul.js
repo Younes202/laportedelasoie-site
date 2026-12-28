@@ -19,7 +19,8 @@ export function compute(input, rates) {
   const cartons = Math.ceil(qty / perCarton);
   const m3 = (cartons * l * w * h) / 1e6;
   const kg = cartons * kgCarton;
-  const chosen = mode === 'auto' ? advise(m3, kg) : mode;
+  const fits20 = m3 <= BOX.fcl20.m3 && kg <= BOX.fcl20.kg;
+  const chosen = mode === 'auto' ? advise(m3, kg) : mode === 'fcl' ? (fits20 ? 'fcl20' : 'fcl40') : mode;
   const box = BOX[chosen];
   const containers = box ? Math.max(1, Math.ceil(m3 / box.m3), Math.ceil(kg / box.kg)) : 0;
   const airKg = Math.max(kg, m3 * AIR_KG_PER_M3);
