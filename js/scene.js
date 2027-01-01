@@ -12,7 +12,7 @@ const KEYS = [
   [1, V(-6, 7, 42), V(0, 6, 0)],
   [2, V(-29, 9, 18), V(-8, 5.5, 0)],
   [3, V(16, 22, 38), V(-2, 5, 0)],
-  [3.6, V(-34, 7, 46), V(0, 7, 0)],
+  [3.6, V(-34, 7, 50), V(0, 13, 0)],
   [4.3, V(-18, 5, 54), V(0, 14, 0)],
   [5, V(52, 17, 14), V(-60, 10, -2)]
 ];
@@ -40,6 +40,58 @@ function glowTexture() {
   g.fillStyle = r;
   g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
+}
+
+// Signs are drawn once straight away, then again when the brand font and logo are ready
+const logo = new Image();
+logo.src = 'assets/logo-mark.png';
+const artReady = Promise.all([document.fonts.load('80px Marcellus'), logo.decode()]).catch(() => {});
+function sign(w, h, draw, anisotropy = 8) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = anisotropy;
+  const paint = () => { g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; };
+  paint();
+  artReady.then(paint);
+  return t;
+}
+function fitText(g, text, x, y, width, size, color) {
+  g.font = `${size}px Marcellus, Georgia, serif`;
+  g.fillStyle = color;
+  g.textBaseline = 'middle';
+  const k = Math.min(1, width / g.measureText(text).width);
+  g.save();
+  g.translate(x, y);
+  g.scale(k, k);
+  g.fillText(text, 0, 0);
+  g.restore();
+}
+const drawLogo = (g, x, y, h) => { if (logo.complete && logo.naturalWidth) g.drawImage(logo, x, y, h * logo.naturalWidth / logo.naturalHeight, h); };
+
+/* Lofts a wing-like surface through airfoil sections: p = leading edge, c = chord, t = thickness, up = thickness direction */
+function loft(sections) {
+  const N = 12, ring = [];
+  for (let i = 0; i <= N; i++) ring.push([0.5 - 0.5 * Math.cos(Math.PI * i / N), 1]);
+  for (let i = N - 1; i > 0; i--) ring.push([0.5 - 0.5 * Math.cos(Math.PI * i / N), -1]);
+  const pos = [], idx = [], R = ring.length;
+  for (const { p, c, t, up } of sections) for (const [x, side] of ring) {
+    const y = 5 * t * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4) * side * (side < 0 ? 0.7 : 1);
+    pos.push(p[0] + x * c + up[0] * y * c, p[1] + up[1] * y * c, p[2] + up[2] * y * c);
+  }
+  for (let k = 0; k < sections.length - 1; k++) for (let i = 0; i < R; i++) {
+    const a = k * R + i, b = k * R + (i + 1) % R;
+    idx.push(a, b, a + R, b, b + R, a + R);
+  }
+  const last = (sections.length - 1) * R;
+  for (let i = 1; i < R - 1; i++) idx.push(last, last + i, last + i + 1);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 export function createWorld({ canvas, onVoyage, reduced }) {
@@ -313,6 +365,29 @@ export function createWorld({ canvas, onVoyage, reduced }) {
   box(ship, white, 0.25, 4.5, 0.25, 21, 16, 0);
   box(ship, white, 0.25, 6, 0.25, -29.5, 6.8, 0);
 
+  // Company name on both sides of the hull and on the back of the bridge
+  {
+    const hull = sign(2048, 200, (g) => {
+      drawLogo(g, 0, 8, 184);
+      fitText(g, 'LA PORTE DE LA SOIE COMMERCE', 420, 106, 1610, 128, '#f5efe1');
+    });
+    const m = new THREE.MeshStandardMaterial({ map: hull, transparent: true, roughness: 0.6, emissive: 0xffffff, emissiveMap: hull, emissiveIntensity: 0.22, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    for (const side of [1, -1]) {
+      const board = new THREE.Group();
+      const text = new THREE.Mesh(new THREE.PlaneGeometry(25, 25 * 200 / 2048), m);
+      text.rotation.x = 0.157;
+      board.add(text);
+      board.position.set(1, 2.2, side * 4.43);
+      if (side < 0) board.rotation.y = Math.PI;
+      ship.add(board);
+    }
+    const back = sign(1024, 168, (g) => fitText(g, 'LA PORTE DE LA SOIE', 30, 88, 964, 118, '#101f45'));
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.2 * 168 / 1024), new THREE.MeshStandardMaterial({ map: back, transparent: true, roughness: 0.7, depthWrite: false }));
+    plate.rotation.y = Math.PI / 2;
+    plate.position.set(23.74, 11.25, 0);
+    ship.add(plate);
+  }
+
   const COLS = 9, ROWS = 5, TIERS = 4, total = COLS * ROWS * TIERS;
   const cGeo = new THREE.BoxGeometry(4.35, 1.62, 1.62);
   const cTex = (() => {
@@ -333,10 +408,31 @@ export function createWorld({ canvas, onVoyage, reduced }) {
   const slots = [];
   for (let t = 0; t < TIERS; t++) for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
     const i = slots.length;
-    slots.push({ x: -21.5 + c * 4.62, y: 4.8 + t * 1.68, z: (r - 2) * 1.72, at: (t + ((c * 7 + r * 3) % 9) / 9) / TIERS });
-    boxes.setColorAt(i, palette[(c * 5 + r * 11 + t * 7 + ((c * r + t) % 3)) % palette.length]);
+    const paint = (c * 5 + r * 11 + t * 7 + ((c * r + t) % 3)) % palette.length;
+    slots.push({ c, r, t, paint, x: -21.5 + c * 4.62, y: 4.8 + t * 1.68, z: (r - 2) * 1.72, at: (t + ((c * 7 + r * 3) % 9) / 9) / TIERS });
+    boxes.setColorAt(i, palette[paint]);
   }
   ship.add(boxes);
+
+  // Name on the outward-facing containers and on top of the upper ones
+  const mark = sign(1024, 374, (g) => {
+    fitText(g, 'PORTE DE LA SOIE', 42, 158, 940, 132, '#fff');
+    fitText(g, 'COMMERCE', 360, 272, 300, 58, '#fff');
+  });
+  const named = slots.flatMap((c, n) => [
+    ...(c.r === ROWS - 1 ? [{ n, turn: 0 }] : []),
+    ...(c.r === 0 ? [{ n, turn: 1 }] : []),
+    ...(c.t === TIERS - 1 && (c.c + c.r) % 2 === 0 ? [{ n, turn: 2 }] : [])
+  ]);
+  const labels = new THREE.InstancedMesh(new THREE.PlaneGeometry(4, 4 * 374 / 1024), new THREE.MeshStandardMaterial({ map: mark, transparent: true, roughness: 0.7, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), named.length);
+  labels.frustumCulled = false;
+  const faces = [
+    new THREE.Matrix4().makeTranslation(0, 0, 0.825),
+    new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, 0, -0.825),
+    new THREE.Matrix4().makeRotationX(-Math.PI / 2).setPosition(0, 0.825, 0)
+  ];
+  named.forEach((l, i) => labels.setColorAt(i, new THREE.Color(slots[l.n].paint === 4 ? 0x13244a : 0xf7f1e3)));
+  ship.add(labels);
 
   // Inspection light that sweeps the cargo
   const scan = new THREE.Group();
@@ -379,25 +475,120 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     }
   }
 
-  /* ---- Plane ---- */
+  /* ---- Cargo plane: nose towards -x ---- */
   const plane = new THREE.Group();
   {
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.95, 12, 8, 20).rotateZ(Math.PI / 2), white);
-    const wing = new THREE.Shape([[-1.8, 0], [1.4, 0], [3.6, 8.6], [2.4, 8.6]].map((p) => new THREE.Vector2(...p)));
-    const wingGeo = new THREE.ExtrudeGeometry(wing, { depth: 0.18, bevelEnabled: false }).rotateX(Math.PI / 2);
-    const w1 = new THREE.Mesh(wingGeo, white);
-    const wm = white.clone();
-    wm.side = THREE.DoubleSide;
-    w1.material = wm;
-    const w2 = w1.clone(); w2.scale.z = -1;
-    const t1 = w1.clone(); t1.scale.set(0.42, 1, 0.38); t1.position.set(5.6, 0.4, 0);
-    const t2 = t1.clone(); t2.scale.z = -0.38;
-    const fin = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape([[4.4, 0.6], [7, 0.6], [8, 4], [6.8, 4]].map((p) => new THREE.Vector2(...p))), { depth: 0.2, bevelEnabled: false }), gold);
-    plane.add(body, w1, w2, t1, t2, fin);
-    for (const z of [-3.4, 3.4]) {
-      const e = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.45, 2, 16).rotateZ(Math.PI / 2), gold);
-      e.position.set(0.2, -0.75, z);
-      plane.add(e);
+    const L = 23, R = 1.12, steps = 72, around = 40;
+    const shape = (k) => { // radius and centre height along the fuselage
+      const nose = 0.115, tail = 0.66;
+      if (k < nose) return [Math.sqrt(Math.max(0, 1 - ((nose - k) / nose) ** 2)) ** 1.12, -0.2 * (1 - k / nose) ** 2];
+      if (k > tail) { const q = (k - tail) / (1 - tail); return [1 - 0.9 * q ** 1.55, 0.62 * q ** 1.5]; }
+      return [1, 0];
+    };
+    const pos = [], uv = [], idx = [];
+    for (let i = 0; i <= steps; i++) {
+      const k = (i / steps) ** 1.25, [r, cy] = shape(k);
+      for (let j = 0; j <= around; j++) {
+        const a = (j / around) * Math.PI * 2;
+        pos.push(-L / 2 + k * L, cy + Math.cos(a) * r * R, Math.sin(a) * r * R);
+        uv.push(k, 1 - j / around);
+        if (i < steps && j < around) { const p = i * (around + 1) + j; idx.push(p, p + 1, p + around + 1, p + 1, p + around + 2, p + around + 1); }
+      }
+    }
+    const body = new THREE.BufferGeometry();
+    body.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    body.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    body.setIndex(idx);
+    body.computeVertexNormals();
+    const livery = sign(2048, 640, (g, w, h) => {
+      g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h);
+      const side = () => { // drawn for the left side, then turned half a circle for the right
+        g.fillStyle = '#c3c8d2'; g.fillRect(0, 236, w, 90);
+        g.fillStyle = '#101f45';
+        g.beginPath(); g.moveTo(1560, 326); g.bezierCurveTo(1660, 230, 1740, 90, 1800, -8); g.lineTo(w, -8); g.lineTo(w, 326); g.fill();
+        g.strokeStyle = '#d4af37'; g.lineWidth = 12;
+        g.beginPath(); g.moveTo(1532, 326); g.bezierCurveTo(1632, 230, 1712, 90, 1772, -8); g.stroke();
+        g.lineWidth = 5; g.beginPath(); g.moveTo(120, 222); g.lineTo(1600, 222); g.stroke();
+        g.fillStyle = '#27324d';
+        for (let x = 250; x < 1500; x += 19) { g.beginPath(); g.roundRect(x, 112, 8, 13, 4); g.fill(); }
+        g.strokeStyle = '#8d95a6'; g.lineWidth = 2;
+        for (const x of [212, 880, 1510]) { g.beginPath(); g.roundRect(x, 102, 26, 68, 6); g.stroke(); }
+        g.strokeStyle = 'rgba(70,80,105,.16)'; g.lineWidth = 1.5;
+        for (let x = 320; x < 1900; x += 150) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 320); g.stroke(); }
+        // Cockpit glass
+        g.fillStyle = '#121a30';
+        g.beginPath(); g.moveTo(62, 0); g.lineTo(104, 0); g.lineTo(112, 54); g.lineTo(74, 64); g.fill();
+        g.beginPath(); g.moveTo(78, 72); g.lineTo(114, 60); g.lineTo(134, 104); g.lineTo(96, 112); g.fill();
+        fitText(g, 'LA PORTE DE LA SOIE', 165, 182, 520, 78, '#101f45');
+      };
+      side();
+      // Right side: same artwork mirrored top to bottom, with the lettering kept readable
+      g.save(); g.translate(0, h); g.scale(1, -1);
+      g.beginPath(); g.rect(0, 0, w, h / 2); g.clip();
+      g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h / 2);
+      side();
+      g.fillStyle = '#f4f2ec'; g.fillRect(160, 148, 530, 68);
+      g.restore();
+      g.save(); g.translate(685, h - 182); g.rotate(Math.PI);
+      fitText(g, 'LA PORTE DE LA SOIE', 0, 0, 520, 78, '#101f45');
+      g.restore();
+    });
+    const skin = new THREE.MeshStandardMaterial({ map: livery, roughness: 0.32, metalness: 0.12, side: THREE.DoubleSide });
+    plane.add(new THREE.Mesh(body, skin));
+
+    const metal = std(0xdfe2e8, { roughness: 0.34, metalness: 0.35, side: THREE.DoubleSide });
+    const navy = std(0x101f45, { roughness: 0.35, metalness: 0.2, side: THREE.DoubleSide });
+    const Y = [0, 1, 0];
+    const tilt = (a) => [0, Math.cos(a), -Math.sin(a)];
+    const wing = loft([
+      { p: [-4.3, -0.55, 0.5], c: 6, t: 0.13, up: Y },
+      { p: [-1.9, -0.3, 3.9], c: 3.7, t: 0.115, up: Y },
+      { p: [2.9, 0.35, 10.4], c: 1.5, t: 0.1, up: tilt(0.05) },
+      { p: [3.5, 0.6, 11.1], c: 1.2, t: 0.1, up: tilt(0.6) },
+      { p: [4.7, 1.9, 11.6], c: 0.6, t: 0.09, up: tilt(1.25) }
+    ]);
+    const stab = loft([{ p: [7.7, 0.45, 0.2], c: 2.8, t: 0.1, up: Y }, { p: [10.3, 0.75, 4.3], c: 1.1, t: 0.09, up: Y }]);
+    const fin = loft([{ p: [5.6, 0.95, 0], c: 4.6, t: 0.09, up: [0, 0, 1] }, { p: [6.9, 1.7, 0], c: 3.6, t: 0.09, up: [0, 0, 1] }, { p: [9.9, 5.1, 0], c: 1.7, t: 0.09, up: [0, 0, 1] }]);
+    plane.add(new THREE.Mesh(fin, navy));
+
+    const fan = sign(256, 256, (g) => {
+      g.fillStyle = '#0c101c'; g.fillRect(0, 0, 256, 256);
+      g.translate(128, 128);
+      for (let i = 0; i < 26; i++) { g.rotate(Math.PI * 2 / 26); g.fillStyle = i % 2 ? '#3a4256' : '#555f78'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(70, -22, 126, -6); g.lineTo(126, 8); g.quadraticCurveTo(70, -6, 0, 0); g.fill(); }
+      g.fillStyle = '#c9ccd4'; g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill();
+      g.resetTransform();
+    });
+    const nacelle = new THREE.LatheGeometry([[0.56, 1.1], [0.57, 1.5], [0.63, 1.64], [0.71, 1.52], [0.77, 0.95], [0.75, 0.1], [0.6, -1], [0.52, -1.35]].map((p) => new THREE.Vector2(...p)), 36).rotateZ(Math.PI / 2);
+    const lip = new THREE.TorusGeometry(0.635, 0.06, 10, 40).rotateY(Math.PI / 2);
+    const core = new THREE.ConeGeometry(0.42, 1.5, 24).rotateZ(-Math.PI / 2);
+    const disc = new THREE.CircleGeometry(0.57, 36).rotateY(-Math.PI / 2);
+    for (const side of [1, -1]) {
+      const half = new THREE.Group();
+      half.scale.z = side;
+      half.add(new THREE.Mesh(wing, metal), new THREE.Mesh(stab, metal));
+      const e = new THREE.Group();
+      e.position.set(-2.2, -1.32, 3.9);
+      const ring = new THREE.Mesh(lip, gold);
+      ring.position.x = -1.58;
+      const blades = new THREE.Mesh(disc, new THREE.MeshStandardMaterial({ map: fan, roughness: 0.5, metalness: 0.5, side: THREE.DoubleSide }));
+      blades.position.x = -1.2;
+      const exhaust = new THREE.Mesh(core, std(0x4a5064, { metalness: 0.8, roughness: 0.4 }));
+      exhaust.position.x = 1.55;
+      e.add(new THREE.Mesh(nacelle, navy), ring, blades, exhaust);
+      box(e, metal, 2.6, 0.75, 0.16, 0.9, 0.85, 0);
+      half.add(e);
+      const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: side > 0 ? 0xff5040 : 0x50ff90, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      lamp.scale.setScalar(1.1);
+      lamp.position.set(3.4, 0.55, 11.3);
+      half.add(lamp);
+      plane.add(half);
+    }
+    const crest = sign(512, 244, (g) => drawLogo(g, 0, 1, 242));
+    for (const side of [1, -1]) {
+      const d = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 1.19), new THREE.MeshStandardMaterial({ map: crest, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, roughness: 0.5 }));
+      d.position.set(9.35, 2.55, side * 0.19);
+      if (side < 0) d.rotation.y = Math.PI;
+      plane.add(d);
     }
     scene.add(plane);
   }
@@ -454,9 +645,9 @@ export function createWorld({ canvas, onVoyage, reduced }) {
       #include <colorspace_fragment>
     }`
   })));
+  const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0072, 6), new THREE.MeshBasicMaterial({ color: 0xc79f45 }), land.length / 2);
   {
     const n = land.length / 2;
-    const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0072, 6), new THREE.MeshBasicMaterial({ color: 0xc79f45 }), n);
     const o = new THREE.Object3D();
     for (let i = 0; i < n; i++) {
       o.position.copy(toVec(land[i * 2] / 10, land[i * 2 + 1] / 10));
@@ -466,6 +657,55 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     }
     dots.frustumCulled = false;
     globe.add(dots);
+  }
+  // Real Earth: NASA satellite imagery with relief, ocean glint and city lights towards the night edge.
+  // The dotted globe stays underneath until the pictures have arrived.
+  let earthAsked = false;
+  function loadEarth() {
+    if (earthAsked) return;
+    earthAsked = true;
+    const loader = new THREE.TextureLoader();
+    const big = !small && renderer.capabilities.maxTextureSize >= 4096;
+    Promise.all([loader.loadAsync(big ? 'assets/earth-day.jpg' : 'assets/earth-day-small.jpg'), loader.loadAsync('assets/earth-data.jpg')]).then(([day, data]) => {
+      for (const t of [day, data]) { t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; }
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.ShaderMaterial({
+        uniforms: { uDay: { value: day }, uData: { value: data } },
+        vertexShader: `varying vec2 vU; varying vec3 vN, vV;
+          void main(){ vU = uv; vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }`,
+        fragmentShader: `uniform sampler2D uDay, uData; varying vec2 vU; varying vec3 vN, vV;
+          void main(){
+            vec3 raw = texture2D(uDay, vU).rgb;
+            vec3 day = pow(raw, vec3(2.2)) * 1.75;
+            vec3 d = texture2D(uData, vU).rgb;
+            vec2 e = vec2(1. / 2048., 1. / 1024.) * 1.2;
+            float relief = (texture2D(uData, vU - vec2(e.x, -e.y)).r - texture2D(uData, vU + vec2(e.x, -e.y)).r) * (1. - d.g);
+            vec3 n = normalize(vN), v = normalize(vV), sun = normalize(vec3(-.12, .38, .92));
+            float l = dot(n, sun);
+            float light = smoothstep(-.12, .75, l);
+            vec3 c = day * (light * 1.15 + .02) * (1. + relief * 2.4);
+            c += vec3(1., .72, .36) * pow(d.b, 1.6) * 1.5 * (1. - smoothstep(.05, .5, l));
+            float glint = pow(max(dot(reflect(-sun, n), v), 0.), 28.);
+            c += vec3(1., .86, .62) * glint * d.g * .28;
+            float rim = pow(1. - max(dot(n, v), 0.), 3.2);
+            c = mix(c, vec3(.16, .36, .85) * (.25 + light), rim * .7);
+            gl_FragColor = vec4(c, 1.);
+            #include <colorspace_fragment>
+          }`
+      }));
+      mesh.rotation.y = -Math.PI / 2;
+      globe.add(mesh);
+      const air = new THREE.Mesh(new THREE.SphereGeometry(1.05, 96, 64), new THREE.ShaderMaterial({
+        side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vertexShader: 'varying vec3 vN, vV; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
+        fragmentShader: `varying vec3 vN, vV; void main(){ float f = clamp(-dot(normalize(vN), normalize(vV)), 0., 1.);
+          gl_FragColor = vec4(vec3(.22, .48, 1.) * pow(f, 3.) * 16., 1.);
+          #include <colorspace_fragment>
+        }`
+      }));
+      gScene.add(air);
+      dots.visible = false;
+      dirty = true;
+    }).catch((err) => console.warn('Earth imagery unavailable:', err));
   }
   const HUBS = { yiwu: [29.31, 120.07], ningbo: [29.87, 121.54], hangzhou: [30.27, 120.15], guangzhou: [23.13, 113.26] };
   const TANGER = [35.89, -5.5], CASA = [33.6, -7.62];
@@ -491,7 +731,7 @@ export function createWorld({ canvas, onVoyage, reduced }) {
   for (const [k, pts] of Object.entries(ROUTES)) {
     const base = new THREE.CatmullRomCurve3(pts.map((p) => toVec(...p)), false, 'centripetal');
     const curve = new THREE.CatmullRomCurve3(base.getPoints(260).map((p) => p.normalize().multiplyScalar(1.007)));
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 420, 0.0034, 6), new THREE.MeshBasicMaterial({ color: 0xef8a5b }));
+    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 420, 0.0046, 6), new THREE.MeshBasicMaterial({ color: 0xffb347 }));
     mesh.visible = false;
     globe.add(mesh);
     routes[k] = { curve, mesh, count: mesh.geometry.index.count };
@@ -601,6 +841,11 @@ export function createWorld({ canvas, onVoyage, reduced }) {
       boxes.setMatrixAt(n, mat);
     }
     boxes.instanceMatrix.needsUpdate = true;
+    named.forEach((l, i) => {
+      boxes.getMatrixAt(l.n, mat);
+      labels.setMatrixAt(i, mat.multiply(faces[l.turn]));
+    });
+    labels.instanceMatrix.needsUpdate = true;
 
     const sc = smoothstep(u, 1.5, 1.8) * (1 - smoothstep(u, 2.3, 2.6));
     scan.visible = sc > 0.01;
@@ -618,10 +863,10 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     ship.position.y = Math.sin(clock * 0.7) * 0.22 - 0.2;
     ship.rotation.set(Math.sin(clock * 0.5) * 0.012, 0, Math.sin(clock * 0.62) * 0.009);
 
-    const fly = clamp((u - 3.35) / 1.5, 0, 1);
+    const fly = clamp((u - 3.35) / 1.9, 0, 1);
     plane.visible = fly > 0 && fly < 1;
-    plane.position.set(lerp(75, -130, fly), 24 + fly * 7, -16);
-    plane.rotation.set(0.1, 0, -0.05);
+    plane.position.set(lerp(50, -120, fly), 23 + fly * 9 + Math.sin(clock * 0.5) * 0.25, -8);
+    plane.rotation.set(0.16 + Math.sin(clock * 0.4) * 0.02, 0.06, -0.07);
 
     const dawn = smoothstep(u, 3.4, 4.85);
     U.uDawn.value = dawn;
@@ -651,12 +896,12 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     globe.rotation.set(degToRad(G.lat), -degToRad(G.lon), 0);
     const narrow = W < 820;
     const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
-    gCam.position.z = (narrow ? Math.max(4.1, 2.35 / (W / H) + 0.6) : 4.15) * G.dist;
+    gCam.position.z = (narrow ? Math.max(4.1, 2.35 / (W / H) + 0.6) : clamp(6.6 / (W / H), 4.15, 5.4)) * G.dist;
     // Travel with the section so the globe never sits behind neighbouring text
     const r = globeEl.getBoundingClientRect();
     const off = narrow ? clamp(-r.top, -H, H) : (H / 2 - (r.top + r.height / 2)) * 0.35;
     if (narrow) gCam.setViewOffset(W, H, 0, H * 0.2 + off, W, H);
-    else gCam.setViewOffset(W, H, -W * 0.21 * rtl, off, W, H);
+    else gCam.setViewOffset(W, H, -W * (W < 1240 ? 0.25 : 0.21) * rtl, off, W, H);
     gCam.updateProjectionMatrix();
     const age = clock - G.start;
     const draw = reduced.matches ? 1 : clamp((age - 0.7) / 3.2, 0, 1);
@@ -717,6 +962,7 @@ export function createWorld({ canvas, onVoyage, reduced }) {
       mode = next;
       dirty = true;
     }
+    if (g.top < innerHeight * 2.5) loadEarth();
     if (!mode || lost) return;
     if (reduced.matches && !moved && !dirty) return;
     dirty = false;

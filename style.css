@@ -100,7 +100,7 @@ html[lang="ar"] h2 { font-size: clamp(1.6rem, 2.9vw, 2.5rem); }
 .day { position: sticky; top: 16vh; align-self: flex-start; margin-top: 28vh; display: grid; justify-items: center; text-align: center; text-shadow: 0 2px 24px rgb(5 10 26 / .8); }
 .day-label { font: 400 1.5rem/1 var(--display); }
 .day-num { font: 400 clamp(7rem, 19vw, 15rem)/.95 "Marcellus", serif; font-variant-numeric: tabular-nums; color: var(--ivory); }
-.day-note { font-weight: 600; margin-top: 8px; }
+.day-note { font-weight: 600; margin-top: 8px; padding: 6px 16px; background: rgb(5 10 26 / .62); border-radius: 4px; }
 
 /* Daylight sections */
 .day-bg { background: var(--ivory); color: var(--ink); padding-block: clamp(80px, 11vw, 150px); }
@@ -121,6 +121,8 @@ html[lang="ar"] h2 { font-size: clamp(1.6rem, 2.9vw, 2.5rem); }
 .globe { position: relative; min-height: 118vh; padding-block: clamp(90px, 11vw, 150px); display: flex; align-items: center; overflow: clip; }
 .globe-touch { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
 .globe-touch:active { cursor: grabbing; }
+.globe::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(5 10 26 / .8) 30%, transparent 56%); pointer-events: none; }
+html[dir="rtl"] .globe::before { transform: scaleX(-1); }
 .globe-grid { position: relative; pointer-events: none; }
 .globe-copy { width: min(520px, 100%); }
 .globe-copy :is(button) { pointer-events: auto; }
@@ -249,6 +251,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-i
   .sim-out { position: static; }
   .facts { gap: 22px; }
   .globe { align-items: flex-end; padding-top: 62vh; }
+  .globe::before { display: none; }
   .globe-copy { width: 100%; }
   .globe-grid::before { content: ""; position: absolute; inset: -60px 0 -150px; background: linear-gradient(transparent, rgb(5 10 26 / .9) 70px); }
   .globe-copy { position: relative; }
