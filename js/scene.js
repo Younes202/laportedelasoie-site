@@ -149,7 +149,9 @@ export function createWorld({ canvas, onVoyage, reduced }) {
 
   const hemi = new THREE.HemisphereLight(0x7f9be0, 0x0a1732, 0.9);
   const key = new THREE.DirectionalLight(0xbfd0ff, 1.3);
-  scene.add(hemi, key);
+  const fill = new THREE.DirectionalLight(0xffdcb8, 0); // morning light on the sea-facing side of the city
+  fill.position.set(90, 60, 80);
+  scene.add(hemi, key, fill);
 
   const U = {
     uTime: { value: 0 }, uTravel: { value: 0 }, uDawn: { value: 0 },
@@ -166,7 +168,7 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     sky: [new THREE.Color(0x7f9be0), new THREE.Color(0xffd9b8)]
   };
   const nightDir = V(-0.35, 0.42, -1).normalize();
-  const sunDir = V(-1, 0.085, -0.13).normalize();
+  const sunDir = V(-1, 0.1, 0.02).normalize();
 
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1100, 32, 24), new THREE.ShaderMaterial({
     uniforms: U, side: THREE.BackSide, depthWrite: false,
@@ -612,38 +614,269 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     scene.add(plane);
   }
 
-  /* ---- Casablanca ---- */
+  /* ---- Casablanca: Hassan II Mosque on the water, the port to its left, the white city behind ---- */
   const city = new THREE.Group();
   scene.add(city);
   {
-    const wall = std(0x5a4a5e, { roughness: 0.95 });
-    const lime = std(0x7c6467, { roughness: 0.95 });
-    let seed = 7;
+    let seed = 11;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const n = 130;
-    const homes = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), wall, n);
-    const m = new THREE.Matrix4();
-    for (let i = 0; i < n; i++) {
-      const h = 5 + rnd() * rnd() * 26;
-      m.makeScale(8 + rnd() * 10, h, 8 + rnd() * 12).setPosition(-18 - rnd() * 70, h / 2 + 1, (rnd() - 0.5) * 420);
-      homes.setMatrixAt(i, m);
+    const unit = new THREE.BoxGeometry(1, 1, 1);
+    // Collects many boxes into one draw call
+    const bulk = (material) => {
+      const list = [], o = new THREE.Object3D(), c = new THREE.Color();
+      return {
+        add(w, h, d, x, y, z, color = 0xffffff, ry = 0, rx = 0) {
+          o.position.set(x, y, z); o.rotation.set(rx, ry, 0); o.scale.set(w, h, d); o.updateMatrix();
+          list.push([o.matrix.clone(), c.set(color).clone()]);
+        },
+        into(parent) {
+          const m = new THREE.InstancedMesh(unit, material, list.length);
+          list.forEach(([a, b], i) => { m.setMatrixAt(i, a); m.setColorAt(i, b); });
+          m.frustumCulled = false;
+          parent.add(m);
+        }
+      };
+    };
+    const matte = (o = {}) => new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, envMapIntensity: 0.5, ...o });
+    const STONE = '#e6d6b8', SHADE = '#b99f78', GREEN = '#1f7f68', DEEP = '#0f5747';
+    // Moroccan horseshoe arch
+    const arch = (g, x, y, w, h) => {
+      const r = w * 0.56;
+      g.beginPath();
+      g.moveTo(x - w / 2, y); g.lineTo(x - w / 2, y - h + r);
+      g.arc(x, y - h + r * 0.82, r, Math.PI * 0.94, Math.PI * 0.06);
+      g.lineTo(x + w / 2, y); g.closePath();
+    };
+    const lattice = (g, x, y, w, h, n, color, line) => { // sebka: interlaced diamonds
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+      g.strokeStyle = color; g.lineWidth = line;
+      const s = w / n;
+      for (let i = -n; i < n * 2 + h / s; i++) {
+        g.beginPath(); g.moveTo(x + i * s, y); g.lineTo(x + i * s - h * 0.62, y + h); g.stroke();
+        g.beginPath(); g.moveTo(x + i * s - h * 0.62, y); g.lineTo(x + i * s, y + h); g.stroke();
+      }
+      g.restore();
+    };
+    const zellige = (g, x, y, w, h, s) => {
+      g.fillStyle = GREEN; g.fillRect(x, y, w, h);
+      for (let j = 0; j * s < h; j++) for (let i = 0; i * s < w; i++) {
+        g.fillStyle = (i + j) % 2 ? DEEP : '#e9dfc6';
+        g.beginPath(); g.moveTo(x + i * s + s / 2, y + j * s + s * 0.15); g.lineTo(x + i * s + s * 0.85, y + j * s + s / 2);
+        g.lineTo(x + i * s + s / 2, y + j * s + s * 0.85); g.lineTo(x + i * s + s * 0.15, y + j * s + s / 2); g.fill();
+      }
+    };
+
+    const shaft = sign(512, 2048, (g, w, h) => {
+      g.fillStyle = STONE; g.fillRect(0, 0, w, h);
+      g.strokeStyle = 'rgba(120,95,60,.2)'; g.lineWidth = 2;
+      for (let y = 0; y < h; y += 34) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+      g.fillStyle = SHADE; g.fillRect(0, 0, 20, h); g.fillRect(w - 20, 0, 20, h);
+      zellige(g, 20, 24, w - 40, 96, 32);                       // green crown band
+      g.fillStyle = GREEN; g.fillRect(50, 170, w - 100, 640);   // great lattice panel
+      lattice(g, 50, 170, w - 100, 640, 5, '#efe2c6', 15);
+      g.strokeStyle = SHADE; g.lineWidth = 12; g.strokeRect(50, 170, w - 100, 640);
+      zellige(g, 20, 850, w - 40, 64, 32);
+      for (const x of [128, 256, 384]) {                        // tall blind arches
+        g.fillStyle = SHADE; arch(g, x, 1390, 104, 430); g.fill();
+        g.fillStyle = '#cdb78f'; arch(g, x, 1390, 80, 400); g.fill();
+        lattice(g, x - 38, 1010, 76, 170, 3, GREEN, 6);
+        g.fillStyle = '#54442f'; arch(g, x, 1380, 34, 170); g.fill();
+      }
+      zellige(g, 20, 1420, w - 40, 64, 32);
+      g.fillStyle = SHADE; arch(g, 256, 2048, 330, 520); g.fill();
+      zellige(g, 120, 1560, w - 240, 60, 30);
+      g.fillStyle = '#d8c39a'; arch(g, 256, 2048, 270, 440); g.fill();
+      g.fillStyle = '#4b3a26'; arch(g, 256, 2048, 180, 340); g.fill();
+    });
+    const facade = sign(2048, 512, (g, w, h) => {
+      g.fillStyle = STONE; g.fillRect(0, 0, w, h);
+      zellige(g, 0, 0, w, 40, 20);
+      g.fillStyle = SHADE; g.fillRect(0, 46, w, 10);
+      for (let i = 0; i < 9; i++) {
+        const x = (i + 0.5) * w / 9;
+        g.fillStyle = '#cbb68f'; g.fillRect(x - 96, 76, 192, h);
+        g.fillStyle = GREEN; g.fillRect(x - 90, 82, 180, 54);
+        lattice(g, x - 90, 82, 180, 54, 6, '#efe2c6', 5);
+        g.fillStyle = '#f0e4cb'; arch(g, x, h, 156, 350); g.fill();
+        g.fillStyle = GREEN; arch(g, x, h, 134, 326); g.fill();
+        const l = g.createLinearGradient(0, 200, 0, h);
+        l.addColorStop(0, '#5b4223'); l.addColorStop(1, '#e0a552');
+        g.fillStyle = l; arch(g, x, h, 112, 300); g.fill();
+        g.strokeStyle = 'rgba(40,28,14,.65)'; g.lineWidth = 4;
+        for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(x + k * 20, 220); g.lineTo(x + k * 20, h); g.stroke(); }
+        for (let y = 260; y < h; y += 42) { g.beginPath(); g.moveTo(x - 54, y); g.lineTo(x + 54, y); g.stroke(); }
+      }
+    });
+    const clerestory = sign(1024, 128, (g, w, h) => {
+      g.fillStyle = STONE; g.fillRect(0, 0, w, h);
+      zellige(g, 0, 0, w, 24, 12);
+      for (let i = 0; i < 24; i++) { const x = (i + 0.5) * w / 24; g.fillStyle = SHADE; arch(g, x, h - 8, 30, 86); g.fill(); g.fillStyle = '#7d5c33'; arch(g, x, h - 8, 18, 70); g.fill(); }
+    });
+    const tiles = sign(512, 128, (g, w, h) => {
+      g.fillStyle = '#23806a'; g.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 8) { g.fillStyle = 'rgba(5,50,40,.55)'; g.fillRect(x, 0, 3, h); g.fillStyle = 'rgba(190,240,215,.22)'; g.fillRect(x + 4, 0, 2, h); }
+    });
+    const arcade = sign(1024, 128, (g, w, h) => {
+      g.fillStyle = STONE; g.fillRect(0, 0, w, h);
+      g.fillStyle = GREEN; g.fillRect(0, 0, w, 16);
+      for (let i = 0; i < 16; i++) { g.fillStyle = '#6a5233'; arch(g, (i + 0.5) * w / 16, h, 42, 92); g.fill(); }
+    });
+    const stoneMat = matte({ color: 0xe6d6b8 }), tileMat = matte({ map: tiles, roughness: 0.45, side: THREE.DoubleSide });
+    // Hipped roof, ridge along z
+    const hip = (w, l, h, inset) => {
+      const a = [-w / 2, 0, -l / 2], b = [w / 2, 0, -l / 2], c = [w / 2, 0, l / 2], d = [-w / 2, 0, l / 2], e = [0, h, -l / 2 + inset], f = [0, h, l / 2 - inset];
+      const p = [], uv = [];
+      const tri = (q, t) => { q.forEach((v) => p.push(...v)); t.forEach((v) => uv.push(...v)); };
+      for (const [q, r, s, t] of [[c, b, e, f], [a, d, f, e]]) { tri([q, r, s], [[0, 0], [1, 0], [0.9, 1]]); tri([q, s, t], [[0, 0], [0.9, 1], [0.1, 1]]); }
+      tri([b, a, e], [[0, 0], [0.3, 0], [0.15, 1]]);
+      tri([d, c, f], [[0, 0], [0.3, 0], [0.15, 1]]);
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.computeVertexNormals();
+      return g;
+    };
+    const put = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+
+    /* Hassan II Mosque. The hall runs towards the ocean (-z), the minaret stands at its landward end. 1 unit is about 2.8 m. */
+    const mosque = new THREE.Group();
+    mosque.position.set(-34, 0, 2);
+    mosque.rotation.y = -0.3;
+    city.add(mosque);
+    const parts = bulk(matte());
+    parts.add(56, 4.2, 96, 0, 0.6, -40, 0xcdbb98);               // sea platform
+    parts.add(60, 1.2, 100, 0, -0.2, -40, 0x8f7d62);
+    parts.add(74, 3.2, 74, -6, 0.5, 44, 0xd9c9a6);               // esplanade
+    const fm = matte({ map: facade }), cm = matte({ map: clerestory });
+    put(mosque, new THREE.BoxGeometry(40, 15, 74), [fm, fm, stoneMat, stoneMat, fm, fm], 0, 10.2, -43);
+    put(mosque, new THREE.BoxGeometry(22, 7, 68), [cm, cm, stoneMat, stoneMat, cm, cm], 0, 21, -43);
+    parts.add(42, 0.9, 76, 0, 18, -43, 0x23806a);                // green eaves
+    parts.add(23.4, 0.7, 69.6, 0, 24.7, -43, 0x23806a);
+    put(mosque, hip(24, 70.5, 6, 11), tileMat, 0, 25, -43);
+    for (const side of [1, -1]) {
+      const lean = put(mosque, new THREE.PlaneGeometry(74, 10.5).rotateX(-Math.PI / 2), tileMat, side * 15.4, 19.5, -43);
+      lean.rotation.y = Math.PI / 2;
+      lean.rotation.order = 'ZYX';
+      lean.rotation.z = -side * 0.2;
     }
-    homes.frustumCulled = false;
-    city.add(homes);
-    box(city, lime, 60, 3, 460, -36, 0.6, 0);
-    // Seafront minaret
-    const mz = -34;
-    box(city, lime, 9, 58, 9, 2, 30, mz);
-    box(city, lime, 10, 1.4, 10, 2, 59, mz);
-    box(city, lime, 5, 10, 5, 2, 65, mz);
-    box(city, gold, 5.6, 0.8, 5.6, 2, 70.5, mz);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(3, 4.4, 4).rotateY(Math.PI / 4), lime);
-    tip.position.set(2, 73, mz);
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.9, 16, 12), gold);
-    ball.position.set(2, 76.2, mz);
-    city.add(tip, ball);
-    box(city, lime, 26, 17, 46, -6, 10, mz - 32);
-    box(city, lime, 14, 6, 30, -6, 21, mz - 32);
+    const cap = new THREE.ConeGeometry(3.5, 3, 4).rotateY(Math.PI / 4);
+    for (let i = 0; i < 7; i++) for (const side of [1, -1]) {    // buttress pavilions with green caps
+      const z = -8 - i * 11.7;
+      parts.add(4.2, 18.4, 4.2, side * 20.6, 11.4, z, 0xe2d1b0);
+      parts.add(4.9, 0.7, 4.9, side * 20.6, 20.4, z, 0x1f7f68);
+      put(mosque, cap, tileMat, side * 20.6, 22.2, z);
+    }
+    // Minaret
+    const sm = matte({ map: shaft });
+    put(mosque, new THREE.BoxGeometry(10, 60, 10), [sm, sm, stoneMat, stoneMat, sm, sm], 0, 32, 0);
+    parts.add(11, 0.9, 11, 0, 62.3, 0, 0xd8c6a2);
+    for (let i = 0; i < 6; i++) for (const s of [1, -1]) {       // stepped merlons
+      const k = -4.6 + i * 1.84;
+      parts.add(1.05, 1.9, 0.7, k, 63.6, s * 5, 0xe9dabc);
+      parts.add(0.7, 1.9, 1.05, s * 5, 63.6, k, 0xe9dabc);
+    }
+    const top = sign(256, 512, (g, w, h) => {
+      g.fillStyle = STONE; g.fillRect(0, 0, w, h);
+      zellige(g, 0, 0, w, 64, 32);
+      g.fillStyle = GREEN; g.fillRect(40, 100, w - 80, 190); lattice(g, 40, 100, w - 80, 190, 4, '#efe2c6', 10);
+      g.fillStyle = '#4b3a26'; arch(g, w / 2, h - 30, 90, 170); g.fill();
+    });
+    const tm = matte({ map: top });
+    put(mosque, new THREE.BoxGeometry(5.4, 11, 5.4), [tm, tm, stoneMat, stoneMat, tm, tm], 0, 68.2, 0);
+    parts.add(6, 0.6, 6, 0, 73.9, 0, 0xd8c6a2);
+    put(mosque, new THREE.SphereGeometry(2.3, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), tileMat, 0, 74.1, 0);
+    [[0.95, 77], [0.7, 78.5], [0.48, 79.6]].forEach(([r, y]) => put(mosque, new THREE.SphereGeometry(r, 16, 12), gold, 0, y, 0));
+    put(mosque, new THREE.CylinderGeometry(0.1, 0.16, 7, 8), gold, 0, 78, 0);
+    // Arcades framing the esplanade
+    const am = matte({ map: arcade });
+    for (const [x, z, ry, l] of [[26, 40, 0, 60], [-38, 40, 0, 60], [-6, 74, Math.PI / 2, 60]]) {
+      const b = put(mosque, new THREE.BoxGeometry(6, 7, l), [am, am, stoneMat, stoneMat, am, am], x, 5.4, z);
+      b.rotation.y = ry;
+      const r = put(mosque, hip(7, l + 1, 1.8, 3), tileMat, x, 8.9, z);
+      r.rotation.y = ry;
+    }
+    parts.into(mosque);
+    // Rocks and foam along the sea wall
+    const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), matte({ color: 0x6b5f55 }), 240);
+    const foam = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe9d6, transparent: true, opacity: 0.4 }), 70);
+    const o = new THREE.Object3D();
+    for (let i = 0; i < 240; i++) {
+      const end = i % 4 === 0;
+      o.position.set(end ? (rnd() - 0.5) * 62 : 29.5 + rnd() * 4.5, -0.3 + rnd() * 0.8, end ? -89 - rnd() * 4 : 78 - rnd() * 168);
+      o.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); o.scale.setScalar(0.8 + rnd() * 1.5); o.updateMatrix(); rocks.setMatrixAt(i, o.matrix);
+    }
+    for (let i = 0; i < 70; i++) {
+      o.position.set(34.5 + rnd() * 2, -0.4, 78 - rnd() * 172); o.rotation.set(0, 0, 0); o.scale.set(1 + rnd() * 1.6, 0.22, 2 + rnd() * 3.4); o.updateMatrix(); foam.setMatrixAt(i, o.matrix);
+    }
+    rocks.frustumCulled = foam.frustumCulled = false;
+    mosque.add(rocks, foam);
+
+    /* The white city */
+    const windowsTex = (cols, rows) => sign(256, 256, (g, w, h) => {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+      const a = w / cols, b = h / rows;
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+        g.fillStyle = (i * 7 + j * 5) % 11 === 0 ? '#ffc878' : (i + j * 3) % 4 ? '#7d8291' : '#5d6478';
+        g.fillRect(i * a + a * 0.24, j * b + b * 0.28, a * 0.52, b * 0.46);
+        g.fillStyle = 'rgba(90,80,70,.25)'; g.fillRect(i * a + a * 0.14, j * b + b * 0.8, a * 0.72, b * 0.07);
+      }
+    }, 4);
+    const low = bulk(matte({ map: windowsTex(7, 4) })), mid = bulk(matte({ map: windowsTex(6, 9) })), high = bulk(matte({ map: windowsTex(7, 22) })), ground = bulk(matte());
+    const whites = [0xf4ead9, 0xefe2cc, 0xfaf3e6, 0xe6d5bd, 0xf2e6d8, 0xddcbb4];
+    ground.add(150, 3.4, 620, -142, 0.5, 20, 0xb7a58a);
+    ground.add(3, 1.6, 620, -66.5, 2.4, 20, 0xe7dcc8);           // corniche wall
+    for (let row = 0; row < 7; row++) for (let z = -270; z < 320; z += 9 + rnd() * 5) {
+      const tall = rnd() > 0.9 && row > 1, h = tall ? 17 + rnd() * 11 : 5 + rnd() * 6 + row * 1.1;
+      (tall || h > 12 ? mid : low).add(8 + rnd() * 5, h, 8 + rnd() * 5, -74 - row * 15 - rnd() * 6, h / 2 + 2, z, whites[Math.floor(rnd() * 6)], (rnd() - 0.5) * 0.16);
+      if (rnd() > 0.55) ground.add(2.4, 1.8, 2.4, -74 - row * 15, h + 2.8, z, 0xd9cbb5); // rooftop rooms
+    }
+    // Twin Center
+    for (const z of [66, 79]) {
+      high.add(10, 41, 10, -128, 22.5, z, 0xe9e3dc, 0.5);
+      ground.add(7.4, 3.4, 7.4, -128, 44.5, z, 0xcfc8c0, 0.5);
+      ground.add(0.5, 7, 0.5, -128, 49, z, 0xbdb6ae);
+    }
+    high.add(11, 30, 11, -138, 17, 128, 0xdfd8d0, 0.2);
+    high.add(10, 27, 12, -132, 15.5, -96, 0xe7dfd4, -0.2);
+    low.into(city); mid.into(city); high.into(city);
+    // Palms along the corniche
+    const palms = 46, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.24, 5.4, 6), matte({ color: 0x6d5540 }), palms);
+    const crown = new THREE.InstancedMesh(new THREE.ConeGeometry(2, 1.5, 7, 1, true), matte({ color: 0x3f6b4a, side: THREE.DoubleSide }), palms);
+    for (let i = 0; i < palms; i++) {
+      const z = -230 + i * 10.6 + rnd() * 3;
+      o.rotation.set(0, rnd() * 3, 0); o.scale.setScalar(0.85 + rnd() * 0.4);
+      o.position.set(-69.5, 5, z); o.updateMatrix(); trunk.setMatrixAt(i, o.matrix);
+      o.position.y = 7.8; o.updateMatrix(); crown.setMatrixAt(i, o.matrix);
+    }
+    trunk.frustumCulled = crown.frustumCulled = false;
+    city.add(trunk, crown);
+
+    /* Port of Casablanca */
+    const port = bulk(matte({ roughness: 0.6, metalness: 0.15 }));
+    const PX = -14;
+    port.add(46, 3.6, 150, PX - 22, 0.6, 150, 0x8c8a88);         // container terminal
+    port.add(5, 3, 128, 26, 0.3, 112, 0x8a7f72);                 // breakwater
+    port.add(3.2, 1.6, 128, 26, 2.4, 112, 0xb3a795);
+    put(city, new THREE.CylinderGeometry(1.1, 1.6, 9, 14), matte({ color: 0xf6efe2 }), 26, 7.5, 50);
+    put(city, new THREE.CylinderGeometry(1.25, 1.25, 1.6, 14), matte({ color: 0xb6392b }), 26, 12.6, 50);
+    put(city, new THREE.SphereGeometry(0.75, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a0 }), 26, 14, 50);
+    const colors = [0xa63d2f, 0xc99a2e, 0x1f5f68, 0x2c4683, 0xe2d8c0, 0x3c7690, 0x7a3040];
+    for (let z = 84; z < 220; z += 6.4) for (let r = 0; r < 4; r++) for (let t = 0, n = 2 + Math.floor(rnd() * 4); t < n; t++) port.add(2.3, 2.3, 5.9, PX - 15 - r * 2.7, 3.6 + t * 2.35, z, colors[Math.floor(rnd() * 7)]);
+    for (const [z, up] of [[88, 0], [108, 1], [128, 0], [150, 0], [174, 1]]) {   // ship-to-shore cranes
+      const C = 0x2f63a0, W = 0xe9e6df, b = (w, h, d, x, y, dz, c = C, rx = 0) => port.add(w, h, d, PX + x, y, z + dz, c, 0, rx);
+      for (const x of [-1, -11]) for (const dz of [-5, 5]) b(0.9, 27, 0.9, x, 15.5, dz);
+      for (const x of [-1, -11]) { b(0.8, 0.9, 10.5, x, 12, 0); b(1, 1.2, 10.5, x, 28.6, 0); }
+      for (const dz of [-5, 5]) b(10.5, 0.8, 0.8, -6, 18, dz);
+      b(22, 1.4, 1.1, -11, 30, -1.3); b(22, 1.4, 1.1, -11, 30, 1.3);
+      b(4, 3.2, 4.4, -13, 32.4, 0, W);
+      b(0.9, 13, 0.9, -2, 36, -1.3); b(0.9, 13, 0.9, -2, 36, 1.3); b(0.9, 0.9, 3.4, -2, 42.4, 0);
+      if (up) { b(1.2, 27, 1, 3.5, 43, -1.3, W); b(1.2, 27, 1, 3.5, 43, 1.3, W); } else { b(28, 1.3, 1, 13, 30, -1.3, W); b(28, 1.3, 1, 13, 30, 1.3, W); b(2.2, 2, 2.4, 12, 28.4, 0, 0xf2c14a); }
+    }
+    // A ship at berth
+    port.add(11, 6, 62, PX + 11, 2.6, 128, 0x7c2b28); port.add(11.2, 2.4, 62.4, PX + 11, 6, 128, 0x1d2c4c);
+    port.add(9, 11, 6, PX + 11, 12, 152, 0xf1ebde);
+    for (let z = 101; z < 146; z += 6.3) for (let r = 0; r < 4; r++) for (let t = 0; t < 3; t++) port.add(2.3, 2.3, 5.9, PX + 7.4 + r * 2.4, 8.4 + t * 2.35, z, colors[Math.floor(rnd() * 7)]);
+    port.into(city); ground.into(city);
   }
 
   /* ================= Globe ================= */
@@ -887,7 +1120,7 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     // Banked towards the viewer at sea, so the company name is in full view, then level over the city
     const level = smoothstep(u, 4.5, 4.95), phone = W < 820;
     plane.scale.setScalar(phone ? 1.05 : 1.5);
-    plane.position.set(track(phone ? FLIGHT_PHONE : FLIGHT, u), (phone ? 16.5 : 23) + fly * 9 + level * (phone ? 6 : 0) + Math.sin(clock * 0.5) * 0.25, -8);
+    plane.position.set(track(phone ? FLIGHT_PHONE : FLIGHT, u), (phone ? 16.5 : 23) + fly * 9 + level * (phone ? 13 : 9) + Math.sin(clock * 0.5) * 0.25, -8);
     plane.rotation.set(lerp(0.56, 0.14, level) + Math.sin(clock * 0.4) * 0.02, 0.04, -0.06);
 
     const dawn = smoothstep(u, 3.4, 4.85);
@@ -903,6 +1136,8 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     key.position.copy(tmp.set(-20, 34, 40).lerp(V(-60, 30, 26), dawn));
     key.intensity = lerp(1.5, 2.6, dawn);
     hemi.intensity = lerp(1, 1.3, dawn);
+    fill.intensity = 1.5 * smoothstep(u, 4.2, 4.9);
+    scene.fog.density = lerp(0.0042, 0.0021, smoothstep(u, 4.1, 4.9));
     stars.material.opacity = 1 - smoothstep(dawn, 0.1, 0.7);
     sky.position.copy(camera.position);
     stars.position.copy(camera.position);
@@ -1013,5 +1248,14 @@ export function createWorld({ canvas, onVoyage, reduced }) {
   measure();
   u = stageAt(scrollY);
   wake();
+  // Prepare shaders and textures ahead of time, a few per pause, so later scenes appear without a stutter
+  artReady.then(() => renderer.compileAsync(scene, camera)).then(() => {
+    const queue = new Set();
+    scene.traverse((m) => { for (const x of [m.material].flat()) if (x?.map) queue.add(x.map); });
+    const list = [...queue];
+    const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 60));
+    const next = () => { if (!list.length || lost) return; renderer.initTexture(list.pop()); idle(next); };
+    idle(next);
+  }).catch(() => {});
   return { setHub, measure };
 }
