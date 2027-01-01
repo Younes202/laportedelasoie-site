@@ -59,7 +59,7 @@ products.forEach((p, i) => {
   li.dataset.cat = p.cat;
   li.style.setProperty('--c', p.color);
   li.innerHTML = `
-    <div class="box"><img src="assets/produit-${i + 1}.jpg" width="800" height="560" loading="lazy" alt="">
+    <div class="box"><img src="assets/catalogue-${i + 1}.jpg" width="1000" height="700" loading="lazy" alt="">
       <span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
     <p class="place"><bdi>${p.place}</bdi></p>
     <h3 data-i18n="prod.p${i + 1}Title"></h3>

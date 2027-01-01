@@ -168,6 +168,7 @@ html[lang="ar"] h2 { font-size: clamp(1.6rem, 2.9vw, 2.5rem); }
 .office { background: var(--navy); padding-block: clamp(80px, 11vw, 150px); }
 .boss { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 620px); gap: clamp(32px, 6vw, 90px); align-items: center; }
 .boss img { width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; object-position: 50% 30%; }
+.founder-photo { background: radial-gradient(75% 60% at 50% 38%, #1f3a70, #0b1628); border: 2px solid #d4af37; border-radius: 12px; }
 .boss h2 { font-size: 1.9rem; }
 .role { color: var(--gold); margin-top: 6px; }
 .dir-top { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: .95rem; color: var(--mute); margin-bottom: 10px; }

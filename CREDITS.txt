@@ -1,0 +1,9 @@
+Catalogue photos: Unsplash, free licence (https://unsplash.com/license)
+catalogue-1  photo-1697717657359-46433ee8497c
+catalogue-2  photo-1461988091159-192b6df7054f
+catalogue-3  photo-1613665813446-82a78c468a1d
+catalogue-4  photo-1580402427914-a6cc60d7d44f
+catalogue-5  photo-1783809366824-a866aac6951f
+catalogue-6  photo-1700727448686-b314cb5f9948
+3D library: three.js, MIT licence (vendor/three-LICENSE.txt)
+Map outline: Natural Earth, public domain
