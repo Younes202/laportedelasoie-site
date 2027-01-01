@@ -98,6 +98,7 @@ html[lang="ar"] h2 { font-size: clamp(1.6rem, 2.9vw, 2.5rem); }
 .stage p { margin-top: 20px; max-width: 54ch; color: #dfe3ee; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .day { position: sticky; top: 16vh; align-self: flex-start; margin-top: 28vh; display: grid; justify-items: center; text-align: center; text-shadow: 0 2px 24px rgb(5 10 26 / .8); }
+@media (min-width: 821px) { .day { margin-left: auto; margin-right: 7vw; top: 14vh; } }
 .day-label { font: 400 1.5rem/1 var(--display); }
 .day-num { font: 400 clamp(7rem, 19vw, 15rem)/.95 "Marcellus", serif; font-variant-numeric: tabular-nums; color: var(--ivory); }
 .day-note { font-weight: 600; margin-top: 8px; padding: 6px 16px; background: rgb(5 10 26 / .62); border-radius: 4px; }
@@ -243,6 +244,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; margin-i
   .hero { padding-top: 31vh; padding-top: 31svh; padding-bottom: 24px; }
   .hero p { font-size: 1rem; line-height: 1.5; margin-top: 14px; }
   .hero .actions { margin-top: 20px; }
+  .day-note { font-size: .92rem; line-height: 1.4; }
   .crossing { align-items: flex-start; min-height: 170vh; }
   .strip { display: none; }
   .brand-sub { font-size: .66rem; }

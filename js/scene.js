@@ -17,6 +17,27 @@ const KEYS = [
   [5, V(52, 17, 14), V(-60, 10, -2)]
 ];
 
+/* Smooth curve through [u, value] points, without overshoot */
+function track(points, u) {
+  const n = points.length;
+  if (u <= points[0][0]) return points[0][1];
+  if (u >= points[n - 1][0]) return points[n - 1][1];
+  let i = 0;
+  while (u > points[i + 1][0]) i++;
+  const slope = (k) => (points[k + 1][1] - points[k][1]) / (points[k + 1][0] - points[k][0]);
+  const tangent = (k) => {
+    if (k === 0) return slope(0);
+    if (k === n - 1) return slope(n - 2);
+    const a = slope(k - 1), b = slope(k);
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  };
+  const [u0, v0] = points[i], [u1, v1] = points[i + 1], d = u1 - u0, t = (u - u0) / d;
+  return v0 * (1 + 2 * t) * (1 - t) ** 2 + tangent(i) * d * t * (1 - t) ** 2 + v1 * t * t * (3 - 2 * t) + tangent(i + 1) * d * t * t * (t - 1);
+}
+// The plane crosses the sky, stays beside the day counter, then heads for Casablanca
+const FLIGHT = [[3.35, 70], [3.8, -6], [4.4, -21], [4.7, -56], [5, -97]];
+const FLIGHT_PHONE = [[3.35, 60], [3.8, 9], [4.4, -3], [4.7, -50], [5, -97]];
+
 const WAVES = /* glsl */`
   vec3 wave(vec2 p, float t) { // height, dh/dx, dh/dz
     vec3 r = vec3(0.);
@@ -508,18 +529,16 @@ export function createWorld({ canvas, onVoyage, reduced }) {
         g.beginPath(); g.moveTo(1560, 326); g.bezierCurveTo(1660, 230, 1740, 90, 1800, -8); g.lineTo(w, -8); g.lineTo(w, 326); g.fill();
         g.strokeStyle = '#d4af37'; g.lineWidth = 12;
         g.beginPath(); g.moveTo(1532, 326); g.bezierCurveTo(1632, 230, 1712, 90, 1772, -8); g.stroke();
-        g.lineWidth = 5; g.beginPath(); g.moveTo(120, 222); g.lineTo(1600, 222); g.stroke();
-        g.fillStyle = '#27324d';
-        for (let x = 250; x < 1500; x += 19) { g.beginPath(); g.roundRect(x, 112, 8, 13, 4); g.fill(); }
+        g.lineWidth = 5; g.beginPath(); g.moveTo(120, 226); g.lineTo(1596, 226); g.stroke();
         g.strokeStyle = '#8d95a6'; g.lineWidth = 2;
-        for (const x of [212, 880, 1510]) { g.beginPath(); g.roundRect(x, 102, 26, 68, 6); g.stroke(); }
+        for (const x of [212, 1500]) { g.beginPath(); g.roundRect(x, 102, 26, 68, 6); g.stroke(); }
         g.strokeStyle = 'rgba(70,80,105,.16)'; g.lineWidth = 1.5;
         for (let x = 320; x < 1900; x += 150) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 320); g.stroke(); }
         // Cockpit glass
         g.fillStyle = '#121a30';
         g.beginPath(); g.moveTo(62, 0); g.lineTo(104, 0); g.lineTo(112, 54); g.lineTo(74, 64); g.fill();
         g.beginPath(); g.moveTo(78, 72); g.lineTo(114, 60); g.lineTo(134, 104); g.lineTo(96, 112); g.fill();
-        fitText(g, 'LA PORTE DE LA SOIE', 165, 182, 520, 78, '#101f45');
+        fitText(g, 'LA PORTE DE LA SOIE', 268, 146, 1200, 128, '#101f45');
       };
       side();
       // Right side: same artwork mirrored top to bottom, with the lettering kept readable
@@ -527,10 +546,10 @@ export function createWorld({ canvas, onVoyage, reduced }) {
       g.beginPath(); g.rect(0, 0, w, h / 2); g.clip();
       g.fillStyle = '#f4f2ec'; g.fillRect(0, 0, w, h / 2);
       side();
-      g.fillStyle = '#f4f2ec'; g.fillRect(160, 148, 530, 68);
+      g.fillStyle = '#f4f2ec'; g.fillRect(262, 70, 1215, 148);
       g.restore();
-      g.save(); g.translate(685, h - 182); g.rotate(Math.PI);
-      fitText(g, 'LA PORTE DE LA SOIE', 0, 0, 520, 78, '#101f45');
+      g.save(); g.translate(1468, h - 146); g.rotate(Math.PI);
+      fitText(g, 'LA PORTE DE LA SOIE', 0, 0, 1200, 128, '#101f45');
       g.restore();
     });
     const skin = new THREE.MeshStandardMaterial({ map: livery, roughness: 0.32, metalness: 0.12, side: THREE.DoubleSide });
@@ -818,7 +837,7 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     const s0 = +stages[j].dataset.side, s1 = +stages[j + 1].dataset.side;
     side = lerp(s0, s1, smoothstep(u - j, 0.2, 0.8)) * (document.documentElement.dir === 'rtl' ? -1 : 1);
     if (W >= 820) camera.setViewOffset(W, H, -side * W * 0.2, 0, W, H);
-    else camera.setViewOffset(W, H, 0, H * 0.17 * Math.abs(side), W, H);
+    else camera.setViewOffset(W, H, 0, H * (0.17 * Math.abs(side) - 0.09 * (1 - Math.abs(side))), W, H);
     camera.updateProjectionMatrix();
 
     const open = smoothstep(u, 0.04, 0.5);
@@ -865,8 +884,11 @@ export function createWorld({ canvas, onVoyage, reduced }) {
 
     const fly = clamp((u - 3.35) / 1.9, 0, 1);
     plane.visible = fly > 0 && fly < 1;
-    plane.position.set(lerp(50, -120, fly), 23 + fly * 9 + Math.sin(clock * 0.5) * 0.25, -8);
-    plane.rotation.set(0.16 + Math.sin(clock * 0.4) * 0.02, 0.06, -0.07);
+    // Banked towards the viewer at sea, so the company name is in full view, then level over the city
+    const level = smoothstep(u, 4.5, 4.95), phone = W < 820;
+    plane.scale.setScalar(phone ? 1.05 : 1.5);
+    plane.position.set(track(phone ? FLIGHT_PHONE : FLIGHT, u), (phone ? 16.5 : 23) + fly * 9 + level * (phone ? 6 : 0) + Math.sin(clock * 0.5) * 0.25, -8);
+    plane.rotation.set(lerp(0.56, 0.14, level) + Math.sin(clock * 0.4) * 0.02, 0.04, -0.06);
 
     const dawn = smoothstep(u, 3.4, 4.85);
     U.uDawn.value = dawn;
