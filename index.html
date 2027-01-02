@@ -1,61 +1,67 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="fr" dir="ltr" data-page-lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>La Porte de la Soie Commerce | Achats et négoce international depuis la Chine</title>
-  <meta name="description" content="Bureau d’achat en Chine : recherche d’usines, négociation, contrôle qualité et expédition dans le monde entier.">
+  <title>Sourcing Chine – Maroc &amp; Europe | La Porte de la Soie Commerce</title>
+  <meta name="description" content="Bureau d’achat en Chine pour le Maroc et l’Europe : sourcing direct usine, contrôle qualité vidéo, fret maritime et aérien, livraison DDP. Devis PDF gratuit.">
   <meta name="theme-color" content="#050a1a">
   <link rel="canonical" href="https://laportedelasoie.casa/">
+  <link rel="alternate" hreflang="fr" href="https://laportedelasoie.casa/">
+  <link rel="alternate" hreflang="ar" href="https://laportedelasoie.casa/ar/">
+  <link rel="alternate" hreflang="en" href="https://laportedelasoie.casa/en/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://laportedelasoie.casa/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://laportedelasoie.casa/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="La Porte de la Soie Commerce">
-  <meta property="og:description" content="Vos achats en Chine, livrés partout dans le monde.">
+  <meta property="og:site_name" content="La Porte de la Soie Commerce">
+  <meta property="og:title" content="Sourcing Chine – Maroc &amp; Europe | La Porte de la Soie Commerce">
+  <meta property="og:description" content="Bureau d’achat en Chine pour le Maroc et l’Europe : sourcing direct usine, contrôle qualité vidéo, fret maritime et aérien, livraison DDP. Devis PDF gratuit.">
   <meta property="og:url" content="https://laportedelasoie.casa/">
-  <meta property="og:image" content="https://laportedelasoie.casa/assets/logo.png">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Cairo:wght@400;600;700&family=Marcellus&display=swap">
-  <link rel="stylesheet" href="style.css">
-  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
-  <script type="module" src="js/app.js"></script>
+  <meta property="og:image" content="https://laportedelasoie.casa/assets/presentation-2027.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/marcellus-latin-5.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://laportedelasoie.casa/#organisation","name":"La Porte de la Soie Commerce","legalName":"La Porte de la Soie Commerce SARL AU","url":"https://laportedelasoie.casa/","logo":"https://laportedelasoie.casa/assets/logo.png","email":"stafoux321@gmail.com","telephone":"+212688571826","founder":{"@type":"Person","name":"El Faris Noureddine"},"address":{"@type":"PostalAddress","streetAddress":"Résidence El Hakim, 9 Rue Sayrafi, Lot 5, Av. 2 Mars","addressLocality":"Casablanca","postalCode":"20490","addressCountry":"MA"},"areaServed":["Maroc","Union européenne"],"sameAs":["https://www.instagram.com/soie_commerce","https://g.page/r/CTCMBykRGzhNEAE"]},{"@type":"WebSite","@id":"https://laportedelasoie.casa/#site","url":"https://laportedelasoie.casa/","name":"La Porte de la Soie Commerce","inLanguage":["fr","ar","en","zh-Hans"],"publisher":{"@id":"https://laportedelasoie.casa/#organisation"}}]}</script>
+  <script type="importmap">{"imports":{"three":"/vendor/three.module.min.js"}}</script>
+  <script type="module" src="/js/app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#apropos" data-i18n="skip"></a>
+  <a class="skip" href="#apropos" data-i18n="skip">Aller au contenu</a>
   <canvas id="scene" aria-hidden="true"></canvas>
 
   <header class="top">
     <a class="brand" href="#accueil" aria-label="La Porte de la Soie Commerce">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span class="brand-text"><span class="brand-name">Porte de la Soie</span><span class="brand-sub">Commerce</span></span>
+      <span class="brand-text"><span class="brand-name">La Porte de la Soie</span><span class="brand-sub">Commerce • SARL AU</span></span>
     </a>
-    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" data-i18n-label="menu"><i></i><i></i><i></i></button>
-    <nav id="menu" data-i18n-label="menu">
-      <a href="#accueil" data-i18n="nav.home"></a>
-      <a href="#methode" data-i18n="nav.method"></a>
-      <a href="#apropos" data-i18n="nav.about"></a>
-      <a href="#reseau" data-i18n="nav.network"></a>
-      <a href="#catalogue" data-i18n="nav.catalogue"></a>
-      <a href="#contact" data-i18n="nav.contact"></a>
+    <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menu" data-i18n-label="menu" aria-label="Menu"><i></i><i></i><i></i></button>
+    <nav id="menu" data-i18n-label="menu" aria-label="Menu">
+      <a href="#accueil" data-i18n="nav.home">Accueil</a>
+      <a href="#services" data-i18n="nav.method">Services</a>
+      <a href="#apropos" data-i18n="nav.about">À propos</a>
+      <a href="#reseau" data-i18n="nav.network">Réseau</a>
+      <a href="#catalogue" data-i18n="nav.catalogue">Catalogue</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
     </nav>
     <div class="top-end">
       <select class="lang" id="lang" aria-label="Langue / Language / اللغة / 语言">
-        <option value="fr" lang="fr">Français</option>
+        <option value="fr" selected lang="fr">Français</option>
         <option value="ar" lang="ar">العربية</option>
         <option value="en" lang="en">English</option>
         <option value="zh" lang="zh-Hans">中文</option>
       </select>
-      <a class="btn btn-gold btn-small" href="#contact" data-i18n="cta.quote"></a>
+      <a class="btn btn-gold btn-small" href="#contact" data-i18n="cta.quote">Demander un devis</a>
     </div>
   </header>
 
-  <nav class="steps" id="steps" data-i18n-label="step.label">
+  <nav class="steps" id="steps" data-i18n-label="step.label" aria-label="Services">
     <ol>
-      <li><a href="#etape-1"><i>1</i><span data-i18n="s1"></span></a></li>
-      <li><a href="#etape-2"><i>2</i><span data-i18n="s2"></span></a></li>
-      <li><a href="#etape-3"><i>3</i><span data-i18n="s3"></span></a></li>
-      <li><a href="#etape-4"><i>4</i><span data-i18n="s4"></span></a></li>
-      <li><a href="#etape-5"><i>5</i><span data-i18n="s5"></span></a></li>
+      <li><a href="#etape-1"><i>1</i><span data-i18n="s1">Sourcing</span></a></li>
+      <li><a href="#etape-2"><i>2</i><span data-i18n="s2">Contrôle</span></a></li>
+      <li><a href="#etape-3"><i>3</i><span data-i18n="s3">Fret</span></a></li>
+      <li><a href="#etape-4"><i>4</i><span data-i18n="s4">Livraison</span></a></li>
     </ol>
   </nav>
 
@@ -63,53 +69,52 @@
     <div id="voyage">
       <section class="stage hero" id="accueil" data-side="1">
         <div class="copy">
-          <h1 data-i18n="hero.title"></h1>
-          <p data-i18n="hero.text"></p>
+          <h1 data-i18n="hero.title">Vos achats en Chine, livrés au Maroc, en Europe et dans le monde.</h1>
+          <p data-i18n="hero.text">Une équipe sur place, à Hangzhou et Yiwu, pour acheter au prix usine, contrôler la qualité et livrer.</p>
           <div class="actions">
-            <a class="btn btn-gold" href="#contact" data-i18n="cta.quote"></a>
-            <a class="btn btn-line" href="#etape-1" data-i18n="hero.more"></a>
+            <a class="btn btn-gold" href="#contact" data-i18n="cta.quote">Demander un devis</a>
+            <a class="btn btn-line" href="#etape-1" data-i18n="hero.more">Voir les services</a>
           </div>
         </div>
       </section>
 
-      <span id="methode" class="anchor"></span>
+      <span id="services" class="anchor"></span>
       <section class="stage" id="etape-1" data-side="1">
         <div class="copy">
           <span class="num" aria-hidden="true">1</span>
-          <h2 data-i18n="st1.title"></h2>
-          <p data-i18n="st1.text"></p>
+          <h2 data-i18n="st1.title">Sourcing direct usine</h2>
+          <p data-i18n="st1.text">Nous identifions les usines adaptées à votre besoin et négocions avec elles en mandarin, sans intermédiaire.</p>
         </div>
       </section>
 
       <section class="stage" id="etape-2" data-side="-1">
         <div class="copy">
           <span class="num" aria-hidden="true">2</span>
-          <h2 data-i18n="st2.title"></h2>
-          <p data-i18n="st2.text"></p>
+          <h2 data-i18n="st2.title">Contrôle qualité vidéo</h2>
+          <p data-i18n="st2.text">Notre équipe vérifie les quantités et la conformité sur place. Vous validez par vidéo avant de payer le solde.</p>
         </div>
       </section>
 
       <section class="stage" id="etape-3" data-side="1">
         <div class="copy">
           <span class="num" aria-hidden="true">3</span>
-          <h2 data-i18n="st3.title"></h2>
-          <p data-i18n="st3.text"></p>
+          <h2 data-i18n="st3.title">Fret maritime et aérien</h2>
+          <p data-i18n="st3.text">Groupage (LCL), conteneur complet (FCL) ou avion. Les commandes de plusieurs fournisseurs voyagent ensemble.</p>
         </div>
       </section>
 
-      <section class="stage crossing" id="etape-4" data-side="0">
+      <section class="stage crossing" id="traversee" data-side="0">
         <div class="day">
-          <div class="day-step"><span class="num" aria-hidden="true">4</span><h2 data-i18n="st4.title"></h2></div>
-          <p class="day-count"><span data-i18n="day"></span> <b id="dayNum" dir="ltr">1</b></p>
-          <p class="day-note" data-i18n="st4.text"></p>
+          <p class="day-count"><span data-i18n="day">Jour</span> <b id="dayNum" dir="ltr">1</b></p>
+          <p class="day-note" data-i18n="st4.text">De la Chine à votre port, selon le volume et l’urgence.</p>
         </div>
       </section>
 
-      <section class="stage" id="etape-5" data-side="1">
+      <section class="stage" id="etape-4" data-side="1">
         <div class="copy">
-          <span class="num" aria-hidden="true">5</span>
-          <h2 data-i18n="st5.title"></h2>
-          <p data-i18n="st5.text"></p>
+          <span class="num" aria-hidden="true">4</span>
+          <h2 data-i18n="st5.title">Livraison DDP, Maroc et Europe</h2>
+          <p data-i18n="st5.text">Marchandise livrée, droits et taxes inclus, au Maroc et en Europe. Ailleurs dans le monde, livraison au port choisi.</p>
         </div>
       </section>
 
@@ -118,39 +123,49 @@
     <section class="about day-bg" id="apropos">
       <div class="wrap">
         <div class="about-head">
-          <h2 data-i18n="about.title"></h2>
-          <div><p class="big" data-i18n="about.lead"></p><p data-i18n="about.text"></p></div>
+          <h2 data-i18n="about.title">À propos</h2>
+          <div><p class="big" data-i18n="about.lead">Une société marocaine, une équipe permanente en Chine.</p><p data-i18n="about.text">La Porte de la Soie Commerce accompagne commerçants, industriels et marques e-commerce dans leurs achats en Chine. L’équipe travaille sur place, à Hangzhou et Yiwu, au contact direct des usines.</p></div>
         </div>
         <div class="screen" data-tilt>
-          <video id="film" poster="assets/presentation-2027.jpg" muted loop playsinline controls preload="metadata">
-            <source src="assets/presentation-2027-phone.mp4" type="video/mp4" media="(max-width: 820px)">
-            <source src="assets/presentation-2027.mp4" type="video/mp4">
+          <video id="film" poster="/assets/presentation-2027.jpg" muted loop playsinline controls preload="metadata">
+            <source src="/assets/presentation-2027-phone.mp4" type="video/mp4" media="(max-width: 820px)">
+            <source src="/assets/presentation-2027.mp4" type="video/mp4">
           </video>
         </div>
         <dl class="facts">
-          <div><dt data-i18n="f1.t"></dt><dd data-i18n="f1.d"></dd></div>
-          <div><dt data-i18n="f2.t"></dt><dd data-i18n="f2.d"></dd></div>
-          <div><dt data-i18n="f3.t"></dt><dd data-i18n="f3.d"></dd></div>
-          <div><dt data-i18n="f4.t"></dt><dd data-i18n="f4.d"></dd></div>
+          <div><dt data-i18n="f1.t">Statut</dt><dd data-i18n="f1.d">SARL AU</dd></div>
+          <div><dt data-i18n="f2.t">Présence</dt><dd data-i18n="f2.d">Hangzhou et Yiwu, Chine</dd></div>
+          <div><dt data-i18n="f3.t">Langues</dt><dd data-i18n="f3.d">Français, arabe, darija, anglais, mandarin</dd></div>
+          <div><dt data-i18n="f4.t">Incoterms</dt><dd data-i18n="f4.d">EXW, FOB, CIF, DDP</dd></div>
         </dl>
         <figure class="boss">
-          <img class="founder-photo" src="assets/el-faris-noureddine.webp" width="640" height="854" loading="lazy" alt="El Faris Noureddine">
+          <img class="founder-photo" src="/assets/el-faris-noureddine.webp" width="640" height="854" loading="lazy" alt="El Faris Noureddine">
           <figcaption>
-            <blockquote data-i18n="quote"></blockquote>
+            <blockquote data-i18n="quote">« Offrir un accès transparent aux meilleures usines chinoises, avec un interlocuteur unique à chaque étape. »</blockquote>
             <p class="boss-name">El Faris Noureddine</p>
-            <p class="role" data-i18n="role"></p>
+            <p class="role" data-i18n="role">Fondateur et gérant</p>
+            <address><bdi dir="ltr">Résidence El Hakim, 9 Rue Sayrafi, Lot 5, Av. 2 Mars, Casablanca 20490, Maroc</bdi></address>
+            <a class="more" href="https://g.page/r/CTCMBykRGzhNEAE" target="_blank" rel="noopener noreferrer" data-i18n="google">Voir la fiche Google</a>
           </figcaption>
         </figure>
+      </div>
+    </section>
+
+    <section class="real day-bg" id="realisations" hidden>
+      <div class="wrap">
+        <h2 data-i18n="real.title">Contrôles qualité réels</h2>
+        <p class="lead" data-i18n="real.lead">Inspections et chargements photographiés par notre équipe.</p>
+        <div class="real-grid" id="realGrid"></div>
       </div>
     </section>
 
     <section class="network" id="reseau">
       <div class="wrap">
         <div class="net-head">
-          <div><h2 data-i18n="net.title"></h2><p class="lead" data-i18n="net.lead"></p></div>
-          <div class="switch" role="group" data-i18n-label="net.title">
-            <button type="button" data-view="map" aria-pressed="true" data-i18n="net.map"></button>
-            <button type="button" data-view="globe" aria-pressed="false" data-i18n="net.globe"></button>
+          <div><h2 data-i18n="net.title">Réseau mondial</h2><p class="lead" data-i18n="net.lead">Quatre pôles industriels en Chine, des ports sur tous les continents. Choisissez un départ et une arrivée.</p></div>
+          <div class="switch" role="group" data-i18n-label="net.title" aria-label="Réseau mondial">
+            <button type="button" data-view="map" aria-pressed="true" data-i18n="net.map">Carte</button>
+            <button type="button" data-view="globe" aria-pressed="false" data-i18n="net.globe">Globe</button>
           </div>
         </div>
       </div>
@@ -159,16 +174,16 @@
       <div class="wrap">
         <div class="route-bar" aria-live="polite">
           <p class="route-name" id="routeName"></p>
-          <p class="route-time"><b id="routeTime"></b> <span data-i18n="net.note"></span></p>
-          <button type="button" class="btn btn-gold" id="routeQuote" data-i18n="net.cta"></button>
+          <p class="route-time"><b id="routeTime"></b> <span data-i18n="net.note">Estimation, à confirmer avec le devis</span></p>
+          <button type="button" class="btn btn-gold" id="routeQuote" data-i18n="net.cta">Devis pour ce trajet</button>
         </div>
         <div class="net-grid">
           <div class="net-from">
-            <h3 data-i18n="net.from"></h3>
+            <h3 data-i18n="net.from">Départ</h3>
             <div class="hub-list" id="hubList"></div>
           </div>
           <div class="net-to">
-            <h3 data-i18n="net.to"></h3>
+            <h3 data-i18n="net.to">Arrivée</h3>
             <div class="port-list" id="portList"></div>
           </div>
         </div>
@@ -177,60 +192,123 @@
 
     <section class="catalogue day-bg" id="catalogue">
       <div class="wrap">
-        <h2 data-i18n="cat.title"></h2>
-        <p class="lead" data-i18n="cat.lead"></p>
-        <ul class="yard" id="yard"></ul>
+        <h2 data-i18n="cat.title">Catalogue</h2>
+        <p class="lead" data-i18n="cat.lead">Six familles de produits, achetées directement à l’usine.</p>
+        <ul class="yard" id="yard">
+          <li style="--c:#9c3b2e">
+            <div class="box"><img src="/assets/catalogue-1.jpg" width="1000" height="700" loading="lazy" alt="Emballage personnalisé" data-alt="p1.title"><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
+            <h3 data-i18n="p1.title">Emballage personnalisé</h3>
+            <p class="desc" data-i18n="p1.text">Boîtes rigides aimantées, sacs kraft et luxe avec dorure à chaud, gobelets et étiquettes pour marques e-commerce et boutiques.</p>
+            <p class="place"><bdi>Yiwu, Guangdong</bdi></p>
+            <button type="button" class="ask" data-i18n="cat.cta">Demander un prix</button>
+          </li>
+          <li style="--c:#1d5a63">
+            <div class="box"><img src="/assets/catalogue-2.jpg" width="1000" height="700" loading="lazy" alt="Équipement de restauration et de commerce" data-alt="p2.title"><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
+            <h3 data-i18n="p2.title">Équipement de restauration et de commerce</h3>
+            <p class="desc" data-i18n="p2.text">Machines à café professionnelles, vitrines réfrigérées inox, mobilier de restaurant et présentoirs modulaires pour magasins.</p>
+            <p class="place"><bdi>Guangzhou, Foshan</bdi></p>
+            <button type="button" class="ask" data-i18n="cat.cta">Demander un prix</button>
+          </li>
+          <li style="--c:#b98a1f">
+            <div class="box"><img src="/assets/catalogue-3.jpg" width="1000" height="700" loading="lazy" alt="Éclairage LED et solaire" data-alt="p3.title"><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
+            <h3 data-i18n="p3.title">Éclairage LED et solaire</h3>
+            <p class="desc" data-i18n="p3.text">Projecteurs solaires autonomes, luminaires LED architecturaux, rubans haute luminosité et appareillage électrique certifié.</p>
+            <p class="place"><bdi>Hangzhou, Zhongshan</bdi></p>
+            <button type="button" class="ask" data-i18n="cat.cta">Demander un prix</button>
+          </li>
+          <li style="--c:#2b3f73">
+            <div class="box"><img src="/assets/catalogue-4.jpg" width="1000" height="700" loading="lazy" alt="Outillage et accessoires automobiles" data-alt="p4.title"><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
+            <h3 data-i18n="p4.title">Outillage et accessoires automobiles</h3>
+            <p class="desc" data-i18n="p4.text">Coffrets d'outillage mécanique, équipements de diagnostic garage, accessoires automobiles et quincaillerie industrielle.</p>
+            <p class="place"><bdi>Ningbo, Yongkang</bdi></p>
+            <button type="button" class="ask" data-i18n="cat.cta">Demander un prix</button>
+          </li>
+          <li style="--c:#2f6b86">
+            <div class="box"><img src="/assets/catalogue-5.jpg" width="1000" height="700" loading="lazy" alt="Équipement marin et nautique" data-alt="p5.title"><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
+            <h3 data-i18n="p5.title">Équipement marin et nautique</h3>
+            <p class="desc" data-i18n="p5.text">Accastillage inox 316, pare-battages, cordages marins, feux de navigation et pièces techniques pour ports et plaisance.</p>
+            <p class="place"><bdi>Ningbo, Qingdao</bdi></p>
+            <button type="button" class="ask" data-i18n="cat.cta">Demander un prix</button>
+          </li>
+          <li style="--c:#6e2f3d">
+            <div class="box"><img src="/assets/catalogue-6.jpg" width="1000" height="700" loading="lazy" alt="Fabrication sur mesure (OEM)" data-alt="p6.title"><span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
+            <h3 data-i18n="p6.title">Fabrication sur mesure (OEM)</h3>
+            <p class="desc" data-i18n="p6.text">Développement produit selon votre cahier des charges, moulage personnalisé, apposition de votre logo et certification export.</p>
+            <p class="place"><bdi>OEM</bdi></p>
+            <button type="button" class="ask" data-i18n="cat.cta">Demander un prix</button>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="norms" id="normes">
+      <div class="wrap">
+        <h2 data-i18n="norm.title">Normes et documents</h2>
+        <p class="lead" data-i18n="norm.lead">À vérifier avant la commande, selon le produit et le pays d’arrivée.</p>
+        <div class="norm-grid">
+          <div><h3 data-i18n="norm.ma">Maroc</h3><dl><div><dt>CoC</dt><dd data-norm="ma.0">Certificat de conformité des produits industriels</dd></div><div><dt>PortNet</dt><dd data-norm="ma.1">Guichet unique du commerce extérieur</dd></div><div><dt>ONSSA</dt><dd data-norm="ma.2">Produits alimentaires et agricoles</dd></div><div><dt>ANRT</dt><dd data-norm="ma.3">Équipements télécoms et radio</dd></div></dl></div>
+          <div><h3 data-i18n="norm.eu">Europe</h3><dl><div><dt>CE</dt><dd data-norm="eu.0">Marquage de conformité européen</dd></div><div><dt>RoHS</dt><dd data-norm="eu.1">Substances dangereuses dans l’électronique</dd></div><div><dt>REACH</dt><dd data-norm="eu.2">Substances chimiques</dd></div><div><dt>EORI</dt><dd data-norm="eu.3">Numéro d’identification en douane</dd></div></dl></div>
+        </div>
+        <a class="more" href="/guides/" data-i18n="norm.more">Lire les guides d’importation</a>
       </div>
     </section>
 
     <section class="sim" id="contact">
       <div class="wrap">
-        <h2 data-i18n="con.title"></h2>
-        <p class="sim-lead" data-i18n="con.lead"></p>
+        <h2 data-i18n="con.title">Contact et devis</h2>
+        <p class="sim-lead" data-i18n="con.lead">Décrivez votre besoin. Le volume, le transport et votre devis PDF se calculent pendant la saisie.</p>
         <form id="simForm" class="sim-grid">
           <div class="sim-fields">
             <fieldset>
-              <legend data-i18n="q.need"></legend>
-              <label class="wide"><span data-i18n="q.sector"></span><select id="sSector"></select></label>
-              <label><span data-i18n="qty"></span><input id="sQty" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="1000" required></label>
-              <label><span data-i18n="q.price"></span><input id="sPrice" type="number" inputmode="decimal" min="0" max="10000000" step="0.01"></label>
-              <label class="wide"><span data-i18n="details"></span><textarea id="fDesc" rows="3" maxlength="600" data-i18n-ph="phDesc"></textarea></label>
+              <legend data-i18n="q.need">Votre besoin</legend>
+              <div class="wide checks" role="group" data-i18n-label="services" aria-label="Services souhaités">
+                <p data-i18n="services">Services souhaités</p>
+                <label><input type="checkbox" name="svc" value="1" checked><span data-i18n="st1.title">Sourcing direct usine</span></label>
+                <label><input type="checkbox" name="svc" value="2" checked><span data-i18n="st2.title">Contrôle qualité vidéo</span></label>
+                <label><input type="checkbox" name="svc" value="3" checked><span data-i18n="st3.title">Fret maritime et aérien</span></label>
+                <label><input type="checkbox" name="svc" value="4" checked><span data-i18n="svc4">Livraison DDP (Maroc &amp; Europe)</span></label>
+              </div>
+              <label class="wide"><span data-i18n="q.sector">Secteur</span><select id="sSector"></select></label>
+              <label><span data-i18n="qty">Quantité (pièces)</span><input id="sQty" type="number" inputmode="numeric" min="1" max="10000000" step="1" value="1000" required></label>
+              <label><span data-i18n="q.price">Prix usine par pièce, en USD (si connu)</span><input id="sPrice" type="number" inputmode="decimal" min="0" max="10000000" step="0.01"></label>
+              <label class="wide"><span data-i18n="details">Produit et spécifications</span><textarea id="fDesc" rows="3" maxlength="600" data-i18n-ph="phDesc" placeholder="Matériau, dimensions, logo, lien de référence…"></textarea></label>
             </fieldset>
             <fieldset class="three">
-              <legend data-i18n="q.ship"></legend>
-              <label><span data-i18n="q.hub"></span><select id="sHub"></select></label>
-              <label><span data-i18n="port"></span><select id="sPort"></select></label>
-              <label><span data-i18n="mode"></span><select id="sMode"><option value="auto" data-i18n="q.auto"></option><option value="lcl" data-i18n="oLcl"></option><option value="fcl" data-i18n="oFcl"></option><option value="air" data-i18n="oAir"></option><option value="none" data-i18n="oNone"></option></select></label>
+              <legend data-i18n="q.ship">Transport</legend>
+              <label><span data-i18n="q.hub">Pôle de sourcing</span><select id="sHub"></select></label>
+              <label><span data-i18n="port">Port d’arrivée</span><select id="sPort"></select></label>
+              <label><span data-i18n="mode">Mode d’expédition</span><select id="sMode"><option value="auto" data-i18n="q.auto">Conseillez-moi</option><option value="lcl" data-i18n="oLcl">Groupage maritime (LCL)</option><option value="fcl" data-i18n="oFcl">Conteneur complet (FCL)</option><option value="air" data-i18n="oAir">Fret aérien</option><option value="none" data-i18n="oNone">Sourcing uniquement</option></select></label>
             </fieldset>
             <fieldset class="three">
-              <legend data-i18n="q.pack"></legend>
-              <p class="wide help" data-i18n="q.packHelp"></p>
-              <label><span data-i18n="q.l"></span><input id="sL" type="number" inputmode="decimal" min="1" max="1200" step="any" value="60" required></label>
-              <label><span data-i18n="q.w"></span><input id="sW" type="number" inputmode="decimal" min="1" max="240" step="any" value="40" required></label>
-              <label><span data-i18n="q.h"></span><input id="sH" type="number" inputmode="decimal" min="1" max="270" step="any" value="40" required></label>
-              <label><span data-i18n="q.per"></span><input id="sPer" type="number" inputmode="numeric" min="1" max="100000" step="1" value="20" required></label>
-              <label><span data-i18n="q.kg"></span><input id="sKg" type="number" inputmode="decimal" min="0.1" max="2000" step="any" value="12" required></label>
+              <legend data-i18n="q.pack">Emballage</legend>
+              <p class="wide help" data-i18n="q.packHelp">Valeurs d’exemple : remplacez-les par celles de votre produit si vous les connaissez.</p>
+              <label><span data-i18n="q.l">Longueur (cm)</span><input id="sL" type="number" inputmode="decimal" min="1" max="1200" step="any" value="60" required></label>
+              <label><span data-i18n="q.w">Largeur (cm)</span><input id="sW" type="number" inputmode="decimal" min="1" max="240" step="any" value="40" required></label>
+              <label><span data-i18n="q.h">Hauteur (cm)</span><input id="sH" type="number" inputmode="decimal" min="1" max="270" step="any" value="40" required></label>
+              <label><span data-i18n="q.per">Pièces par carton</span><input id="sPer" type="number" inputmode="numeric" min="1" max="100000" step="1" value="20" required></label>
+              <label><span data-i18n="q.kg">Poids du carton (kg)</span><input id="sKg" type="number" inputmode="decimal" min="0.1" max="2000" step="any" value="12" required></label>
             </fieldset>
             <fieldset class="three">
-              <legend data-i18n="q.you"></legend>
-              <label><span data-i18n="name"></span><input id="fName" required maxlength="80" autocomplete="organization" data-i18n-ph="phName"></label>
-              <label><span data-i18n="city"></span><input id="fCity" required maxlength="60" data-i18n-ph="phCity"></label>
-              <label><span data-i18n="q.phone"></span><input id="fPhone" type="tel" maxlength="30" autocomplete="tel" dir="ltr"></label>
+              <legend data-i18n="q.you">Vos coordonnées</legend>
+              <label><span data-i18n="name">Nom ou société</span><input id="fName" required maxlength="80" autocomplete="organization" data-i18n-ph="phName" placeholder="Ex. : Atlas Import"></label>
+              <label><span data-i18n="city">Ville et pays (Maroc / Europe)</span><input id="fCity" required maxlength="60" data-i18n-ph="phCity" placeholder="Ex. : Lyon, France"></label>
+              <label><span data-i18n="q.phone">Téléphone (facultatif)</span><input id="fPhone" type="tel" maxlength="30" autocomplete="tel" dir="ltr"></label>
             </fieldset>
           </div>
           <div class="sim-out">
             <div class="box-view"><svg id="boxArt" viewBox="0 0 252 200" aria-hidden="true"></svg><p id="boxText"></p></div>
             <dl class="out" aria-live="polite">
-              <div><dt data-i18n="q.vol"></dt><dd id="outVol"></dd></div>
-              <div><dt data-i18n="q.weight"></dt><dd id="outKg"></dd></div>
-              <div><dt data-i18n="q.mode"></dt><dd id="outMode"></dd></div>
-              <div><dt data-i18n="q.time"></dt><dd id="outTime"></dd></div>
+              <div><dt data-i18n="q.vol">Volume</dt><dd id="outVol"></dd></div>
+              <div><dt data-i18n="q.weight">Poids</dt><dd id="outKg"></dd></div>
+              <div><dt data-i18n="q.mode">Mode</dt><dd id="outMode"></dd></div>
+              <div><dt data-i18n="q.time">Délai indicatif</dt><dd id="outTime"></dd></div>
             </dl>
-            <canvas id="paper" role="img" data-i18n-label="q.preview"></canvas>
+            <canvas id="paper" role="img" data-i18n-label="q.preview" aria-label="Aperçu du devis"></canvas>
             <div class="sim-actions">
-              <button class="btn btn-gold" id="simPdf" type="submit" data-i18n="q.download"></button>
-              <button class="btn btn-line" id="simSend" type="submit" data-i18n="send"></button>
+              <button class="btn btn-gold" id="simPdf" type="submit" data-i18n="q.download">Télécharger mon devis (PDF)</button>
+              <button class="btn btn-line" id="simSend" type="submit" data-i18n="send">Envoyer sur WhatsApp</button>
             </div>
+            <p class="sim-note" data-i18n="answer">Réponse directe de notre équipe (FR / AR / Darija / EN)</p>
             <div class="sent" id="sent" role="status" hidden>
               <p id="sentMsg"></p>
               <textarea id="sentText" rows="7" readonly hidden></textarea>
@@ -240,29 +318,38 @@
         </form>
 
         <div class="reach">
-          <h3 data-i18n="con.direct"></h3>
+          <h3 data-i18n="con.direct">Nous joindre</h3>
           <ul>
             <li><a href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer"><span>WhatsApp</span><bdi dir="ltr">La Porte de la Soie</bdi></a></li>
-            <li><a href="tel:+212688571826"><span data-i18n="c.tel"></span><bdi dir="ltr">+212 6 88 57 18 26</bdi></a></li>
-            <li><a href="mailto:stafoux321@gmail.com"><span data-i18n="c.mail"></span><bdi dir="ltr">stafoux321@gmail.com</bdi></a></li>
-            <li><a href="https://www.instagram.com/buzzvision__" target="_blank" rel="noopener noreferrer"><span data-i18n="c.insta"></span><bdi dir="ltr">@buzzvision__</bdi></a></li>
-            <li><div><span data-i18n="c.office"></span><bdi data-i18n="c.city"></bdi></div></li>
+            <li><a href="tel:+212688571826"><span data-i18n="c.tel">Téléphone</span><bdi dir="ltr">+212 6 88 57 18 26</bdi></a></li>
+            <li><a href="mailto:stafoux321@gmail.com"><span data-i18n="c.mail">E-mail</span><bdi dir="ltr">stafoux321@gmail.com</bdi></a></li>
+            <li><a href="https://www.instagram.com/soie_commerce" target="_blank" rel="noopener noreferrer"><span data-i18n="c.insta">Instagram</span><bdi dir="ltr">@soie_commerce</bdi></a></li>
+            <li><a href="https://g.page/r/CTCMBykRGzhNEAE" target="_blank" rel="noopener noreferrer"><span data-i18n="address">Adresse</span><bdi dir="ltr">Résidence El Hakim, 9 Rue Sayrafi, Lot 5, Av. 2 Mars, Casablanca 20490, Maroc</bdi></a></li>
           </ul>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <p>La Porte de la Soie Commerce, SARL AU</p>
-      <a href="#accueil" data-i18n="top"></a>
+<footer>
+    <div class="wrap foot">
+      <div><p><strong>La Porte de la Soie Commerce</strong></p><p data-i18n="tagline">Sourcing Chine – Maroc &amp; Europe</p></div>
+      <ul>
+        <li><a href="mailto:stafoux321@gmail.com">stafoux321@gmail.com</a></li>
+        <li><a href="https://www.instagram.com/soie_commerce" target="_blank" rel="noopener noreferrer">Instagram @soie_commerce</a></li>
+      </ul>
+      <ul>
+        <li><a href="/guides/" data-i18n="leg.guides">Guides</a></li>
+        <li><a href="/mentions-legales/" data-i18n="leg.notice">Mentions légales</a></li>
+        <li><a href="/confidentialite/" data-i18n="leg.privacy">Confidentialité</a></li>
+        <li><a href="/cgv/" data-i18n="leg.terms">CGV</a></li>
+      </ul>
     </div>
   </footer>
 
   <div class="callbar" id="callbar">
     <a class="btn btn-gold" href="https://wa.me/message/4QGVGSIUXDRVP1" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-    <a class="btn btn-line" href="tel:+212688571826" data-i18n="call"></a>
+    <a class="btn btn-line" href="tel:+212688571826" data-i18n="call">Appeler</a>
   </div>
 </body>
 </html>

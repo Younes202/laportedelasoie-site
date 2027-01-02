@@ -65,7 +65,7 @@ function glowTexture() {
 
 // Signs are drawn once straight away, then again when the brand font and logo are ready
 const logo = new Image();
-logo.src = 'assets/logo-mark.png';
+logo.src = '/assets/logo-mark.png';
 const artReady = Promise.all([document.fonts.load('80px Marcellus'), logo.decode()]).catch(() => {});
 function sign(w, h, draw, anisotropy = 8) {
   const c = document.createElement('canvas');
@@ -977,7 +977,7 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     setRoute(G.hub, G.port);
     const loader = new THREE.TextureLoader();
     const big = !small && renderer.capabilities.maxTextureSize >= 4096;
-    Promise.all([loader.loadAsync(big ? 'assets/earth-day.jpg' : 'assets/earth-day-small.jpg'), loader.loadAsync('assets/earth-data.jpg')]).then(([day, data]) => {
+    Promise.all([loader.loadAsync(big ? '/assets/earth-day.jpg' : '/assets/earth-day-small.jpg'), loader.loadAsync('/assets/earth-data.jpg')]).then(([day, data]) => {
       for (const t of [day, data]) { t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; }
       world.material.uniforms.uDay.value = day;
       world.material.uniforms.uData.value = data;
@@ -1196,7 +1196,7 @@ export function createWorld({ canvas, onVoyage, reduced }) {
       const top = side === 'below' ? y + 11 : y - h / 2;
       el.style.transform = `translate(${clamp(left, 6, Math.max(6, W - w - 6)).toFixed(1)}px, ${top.toFixed(1)}px)`;
     };
-    for (const [el, p] of names) write(el, p.at[0], p.at[1], p.label);
+    for (const [el, p] of names) if (!p.minor || p.id === G.port) write(el, p.at[0], p.at[1], p.label); else el.style.opacity = 0;
     write(fromLabel, ...HUBS[G.hub].at, 'right');
     renderer.render(gScene, gCam);
   }

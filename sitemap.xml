@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://laportedelasoie.casa/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://laportedelasoie.casa/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://laportedelasoie.casa/ar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://laportedelasoie.casa/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://laportedelasoie.casa/zh/"/>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/ar/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://laportedelasoie.casa/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://laportedelasoie.casa/ar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://laportedelasoie.casa/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://laportedelasoie.casa/zh/"/>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/en/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://laportedelasoie.casa/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://laportedelasoie.casa/ar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://laportedelasoie.casa/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://laportedelasoie.casa/zh/"/>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/zh/</loc>
+    <lastmod>2027-01-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://laportedelasoie.casa/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://laportedelasoie.casa/ar/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://laportedelasoie.casa/en/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://laportedelasoie.casa/zh/"/>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/guides/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/guides/certificat-conformite-coc-maroc/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/guides/portnet-importer-au-maroc/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/guides/code-sh-droits-de-douane/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/guides/livraison-ddp-chine-maroc-europe/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/guides/groupage-lcl-chine/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/mentions-legales/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/confidentialite/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+  <url>
+    <loc>https://laportedelasoie.casa/cgv/</loc>
+    <lastmod>2027-01-02</lastmod>
+  </url>
+</urlset>

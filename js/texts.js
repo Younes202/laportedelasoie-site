@@ -1,37 +1,35 @@
 // Every text of the site, in four languages. "quoteText" holds the quote simulator and the PDF.
 export const texts = {
   "fr": {
-    "title": "La Porte de la Soie Commerce | Achats et négoce international depuis la Chine",
-    "desc": "Bureau d’achat en Chine : recherche d’usines, négociation, contrôle qualité et expédition dans le monde entier.",
+    "title": "Sourcing Chine – Maroc & Europe | La Porte de la Soie Commerce",
+    "desc": "Bureau d’achat en Chine pour le Maroc et l’Europe : sourcing direct usine, contrôle qualité vidéo, fret maritime et aérien, livraison DDP. Devis PDF gratuit.",
     "skip": "Aller au contenu",
     "menu": "Menu",
     "nav.home": "Accueil",
-    "nav.method": "Méthode",
+    "nav.method": "Services",
     "nav.about": "À propos",
     "nav.network": "Réseau",
     "nav.catalogue": "Catalogue",
     "nav.contact": "Contact",
     "cta.quote": "Demander un devis",
     "call": "Appeler",
-    "hero.title": "Vos achats en Chine, livrés partout dans le monde.",
-    "hero.text": "Nous sélectionnons les usines, négocions les prix, contrôlons la qualité et organisons l’expédition jusqu’au port de votre choix.",
-    "hero.more": "Découvrir la méthode",
-    "step.label": "Étapes",
+    "hero.title": "Vos achats en Chine, livrés au Maroc, en Europe et dans le monde.",
+    "hero.text": "Une équipe sur place, à Hangzhou et Yiwu, pour acheter au prix usine, contrôler la qualité et livrer.",
+    "hero.more": "Voir les services",
+    "step.label": "Services",
     "s1": "Sourcing",
     "s2": "Contrôle",
-    "s3": "Chargement",
-    "s4": "Expédition",
-    "s5": "Livraison",
-    "st1.title": "Sourcing et négociation",
+    "s3": "Fret",
+    "s4": "Livraison",
+    "st1.title": "Sourcing direct usine",
     "st1.text": "Nous identifions les usines adaptées à votre besoin et négocions avec elles en mandarin, sans intermédiaire.",
-    "st2.title": "Contrôle qualité",
+    "st2.title": "Contrôle qualité vidéo",
     "st2.text": "Notre équipe vérifie les quantités et la conformité sur place. Vous validez par vidéo avant de payer le solde.",
-    "st3.title": "Groupage et chargement",
-    "st3.text": "Les commandes de plusieurs fournisseurs partent ensemble, en groupage (LCL) ou en conteneur complet (FCL).",
-    "st4.title": "Expédition",
-    "st4.text": "Par mer ou par avion, selon le volume et l’urgence.",
-    "st5.title": "Livraison au port choisi",
-    "st5.text": "Un seul interlocuteur suit votre commande, de l’usine jusqu’à l’arrivée.",
+    "st3.title": "Fret maritime et aérien",
+    "st3.text": "Groupage (LCL), conteneur complet (FCL) ou avion. Les commandes de plusieurs fournisseurs voyagent ensemble.",
+    "st4.text": "De la Chine à votre port, selon le volume et l’urgence.",
+    "st5.title": "Livraison DDP, Maroc et Europe",
+    "st5.text": "Marchandise livrée, droits et taxes inclus, au Maroc et en Europe. Ailleurs dans le monde, livraison au port choisi.",
     "day": "Jour",
     "about.title": "À propos",
     "about.lead": "Une société marocaine, une équipe permanente en Chine.",
@@ -41,9 +39,9 @@ export const texts = {
     "f2.t": "Présence",
     "f2.d": "Hangzhou et Yiwu, Chine",
     "f3.t": "Langues",
-    "f3.d": "Français, arabe, darija, mandarin",
-    "f4.t": "Conditions",
-    "f4.d": "EXW ou FOB, prix usine",
+    "f3.d": "Français, arabe, darija, anglais, mandarin",
+    "f4.t": "Incoterms",
+    "f4.d": "EXW, FOB, CIF, DDP",
     "role": "Fondateur et gérant",
     "quote": "« Offrir un accès transparent aux meilleures usines chinoises, avec un interlocuteur unique à chaque étape. »",
     "net.title": "Réseau mondial",
@@ -65,11 +63,10 @@ export const texts = {
     "c.mail": "E-mail",
     "c.insta": "Instagram",
     "c.office": "Siège",
-    "c.city": "Casablanca, Maroc",
     "otherPort": "Autre port",
     "top": "Haut de page",
     "name": "Nom ou société",
-    "city": "Ville et pays",
+    "city": "Ville et pays (Maroc / Europe)",
     "mode": "Mode d’expédition",
     "qty": "Quantité (pièces)",
     "details": "Produit et spécifications",
@@ -103,7 +100,11 @@ export const texts = {
       "newyork": "New York",
       "callao": "Callao (Lima)",
       "sanantonio": "San Antonio (Chili)",
-      "sydney": "Sydney"
+      "sydney": "Sydney",
+      "tangermed": "Tanger Med",
+      "valencia": "Valence",
+      "lehavre": "Le Havre",
+      "antwerp": "Anvers"
     },
     "hubs": {
       "yiwu": "Yiwu",
@@ -193,40 +194,93 @@ export const texts = {
       "daysAir": "6 à 9 jours",
       "daysPort": "Selon le port",
       "daysNone": "Selon l’usine"
-    }
+    },
+    "address": "Adresse",
+    "google": "Voir la fiche Google",
+    "real.title": "Contrôles qualité réels",
+    "real.lead": "Inspections et chargements photographiés par notre équipe.",
+    "norm.title": "Normes et documents",
+    "norm.lead": "À vérifier avant la commande, selon le produit et le pays d’arrivée.",
+    "norm.ma": "Maroc",
+    "norm.eu": "Europe",
+    "norm.more": "Lire les guides d’importation",
+    "norms": {
+      "ma": [
+        [
+          "CoC",
+          "Certificat de conformité des produits industriels"
+        ],
+        [
+          "PortNet",
+          "Guichet unique du commerce extérieur"
+        ],
+        [
+          "ONSSA",
+          "Produits alimentaires et agricoles"
+        ],
+        [
+          "ANRT",
+          "Équipements télécoms et radio"
+        ]
+      ],
+      "eu": [
+        [
+          "CE",
+          "Marquage de conformité européen"
+        ],
+        [
+          "RoHS",
+          "Substances dangereuses dans l’électronique"
+        ],
+        [
+          "REACH",
+          "Substances chimiques"
+        ],
+        [
+          "EORI",
+          "Numéro d’identification en douane"
+        ]
+      ]
+    },
+    "services": "Services souhaités",
+    "svc4": "Livraison DDP (Maroc & Europe)",
+    "answer": "Réponse directe de notre équipe (FR / AR / Darija / EN)",
+    "tagline": "Sourcing Chine – Maroc & Europe",
+    "leg.notice": "Mentions légales",
+    "leg.privacy": "Confidentialité",
+    "leg.terms": "CGV",
+    "leg.guides": "Guides"
   },
   "ar": {
-    "title": "La Porte de la Soie Commerce | المشتريات والتجارة الدولية من الصين",
-    "desc": "مكتب مشتريات في الصين: البحث عن المصانع، التفاوض، مراقبة الجودة والشحن إلى جميع أنحاء العالم.",
+    "title": "التوريد من الصين إلى المغرب وأوروبا | La Porte de la Soie Commerce",
+    "desc": "مكتب مشتريات في الصين للمغرب وأوروبا: توريد مباشر من المصنع، مراقبة الجودة بالفيديو، شحن بحري وجوي، وتسليم DDP. عرض سعر مجاني بصيغة PDF.",
     "skip": "انتقل إلى المحتوى",
     "menu": "القائمة",
     "nav.home": "الرئيسية",
-    "nav.method": "طريقة العمل",
+    "nav.method": "الخدمات",
     "nav.about": "من نحن",
     "nav.network": "الشبكة",
     "nav.catalogue": "الكتالوج",
     "nav.contact": "اتصل بنا",
     "cta.quote": "اطلب عرض سعر",
     "call": "اتصال",
-    "hero.title": "مشترياتك من الصين، تصلك أينما كنت في العالم.",
-    "hero.text": "نختار المصانع، ونتفاوض على الأسعار، ونراقب الجودة، وننظم الشحن إلى الميناء الذي تختاره.",
-    "hero.more": "اكتشف طريقة العمل",
-    "step.label": "المراحل",
+    "hero.title": "مشترياتك من الصين، تصلك في المغرب وأوروبا والعالم.",
+    "hero.text": "فريق ميداني في هانغتشو وإيوو للشراء بسعر المصنع ومراقبة الجودة والتسليم.",
+    "hero.more": "اكتشف الخدمات",
+    "step.label": "الخدمات",
     "s1": "التوريد",
     "s2": "الفحص",
-    "s3": "التحميل",
-    "s4": "الشحن",
-    "s5": "التسليم",
-    "st1.title": "التوريد والتفاوض",
+    "s3": "الشحن",
+    "s4": "التسليم",
+    "st1.title": "توريد مباشر من المصنع",
     "st1.text": "نحدد المصانع المناسبة لطلبك ونتفاوض معها مباشرة باللغة الصينية، دون وسطاء.",
-    "st2.title": "مراقبة الجودة",
+    "st2.title": "مراقبة الجودة بالفيديو",
     "st2.text": "يتحقق فريقنا من الكميات والمطابقة في عين المكان، وتصادق أنت بالفيديو قبل دفع الرصيد المتبقي.",
-    "st3.title": "التجميع والتحميل",
-    "st3.text": "تُشحن طلبيات عدة موردين معاً، في شحن مشترك (LCL) أو حاوية كاملة (FCL).",
-    "st4.title": "الشحن",
-    "st4.text": "بحراً أو جواً، حسب الحجم ودرجة الاستعجال.",
-    "st5.title": "التسليم في الميناء المختار",
-    "st5.text": "مخاطب واحد يتابع طلبيتك من المصنع إلى الوصول.",
+    "st3.title": "شحن بحري وجوي",
+    "st3.text": "شحن مشترك (LCL) أو حاوية كاملة (FCL) أو جواً. تسافر طلبيات عدة موردين معاً.",
+    "st4.text": "من الصين إلى مينائك، حسب الحجم ودرجة الاستعجال.",
+    "st5.title": "تسليم DDP في المغرب وأوروبا",
+    "st5.text": "تسليم البضاعة شاملاً الرسوم والضرائب في المغرب وأوروبا. وفي باقي العالم، التسليم في الميناء المختار.",
     "day": "اليوم",
     "about.title": "من نحن",
     "about.lead": "شركة مغربية وفريق دائم في الصين.",
@@ -236,9 +290,9 @@ export const texts = {
     "f2.t": "الحضور",
     "f2.d": "هانغتشو وإيوو، الصين",
     "f3.t": "اللغات",
-    "f3.d": "الفرنسية، العربية، الدارجة، الصينية",
-    "f4.t": "الشروط",
-    "f4.d": "EXW أو FOB بسعر المصنع",
+    "f3.d": "الفرنسية، العربية، الدارجة، الإنجليزية، الصينية",
+    "f4.t": "شروط التسليم",
+    "f4.d": "EXW, FOB, CIF, DDP",
     "role": "المؤسس والمدير المسير",
     "quote": "« توفير وصول شفاف إلى أفضل المصانع الصينية، مع مخاطب واحد في كل مرحلة. »",
     "net.title": "شبكة عالمية",
@@ -260,11 +314,10 @@ export const texts = {
     "c.mail": "البريد الإلكتروني",
     "c.insta": "إنستغرام",
     "c.office": "المقر",
-    "c.city": "الدار البيضاء، المغرب",
     "otherPort": "ميناء آخر",
     "top": "أعلى الصفحة",
     "name": "الاسم أو الشركة",
-    "city": "المدينة والبلد",
+    "city": "المدينة والبلد (المغرب / أوروبا)",
     "mode": "وسيلة الشحن",
     "qty": "الكمية (قطعة)",
     "details": "المنتج والمواصفات",
@@ -298,7 +351,11 @@ export const texts = {
       "newyork": "نيويورك",
       "callao": "كاياو (ليما)",
       "sanantonio": "سان أنطونيو (تشيلي)",
-      "sydney": "سيدني"
+      "sydney": "سيدني",
+      "tangermed": "طنجة المتوسط",
+      "valencia": "فالنسيا",
+      "lehavre": "لو هافر",
+      "antwerp": "أنتويرب"
     },
     "hubs": {
       "yiwu": "إيوو",
@@ -388,40 +445,93 @@ export const texts = {
       "daysAir": "من 6 إلى 9 أيام",
       "daysPort": "حسب الميناء",
       "daysNone": "حسب المصنع"
-    }
+    },
+    "address": "العنوان",
+    "google": "صفحتنا على Google",
+    "real.title": "عمليات مراقبة حقيقية",
+    "real.lead": "صور الفحص والتحميل التقطها فريقنا.",
+    "norm.title": "المعايير والوثائق",
+    "norm.lead": "يجب التحقق منها قبل الطلب، حسب المنتج وبلد الوصول.",
+    "norm.ma": "المغرب",
+    "norm.eu": "أوروبا",
+    "norm.more": "أدلة الاستيراد (بالفرنسية)",
+    "norms": {
+      "ma": [
+        [
+          "CoC",
+          "شهادة مطابقة المنتجات الصناعية"
+        ],
+        [
+          "PortNet",
+          "الشباك الوحيد للتجارة الخارجية"
+        ],
+        [
+          "ONSSA",
+          "المنتجات الغذائية والفلاحية"
+        ],
+        [
+          "ANRT",
+          "معدات الاتصالات والراديو"
+        ]
+      ],
+      "eu": [
+        [
+          "CE",
+          "علامة المطابقة الأوروبية"
+        ],
+        [
+          "RoHS",
+          "المواد الخطرة في الإلكترونيات"
+        ],
+        [
+          "REACH",
+          "المواد الكيميائية"
+        ],
+        [
+          "EORI",
+          "رقم التعريف الجمركي"
+        ]
+      ]
+    },
+    "services": "الخدمات المطلوبة",
+    "svc4": "تسليم DDP (المغرب وأوروبا)",
+    "answer": "رد مباشر من فريقنا (FR / AR / Darija / EN)",
+    "tagline": "التوريد من الصين إلى المغرب وأوروبا",
+    "leg.notice": "إشعار قانوني",
+    "leg.privacy": "الخصوصية",
+    "leg.terms": "شروط البيع",
+    "leg.guides": "الأدلة"
   },
   "en": {
-    "title": "La Porte de la Soie Commerce | Purchasing and international trade from China",
-    "desc": "Buying office in China: factory sourcing, negotiation, quality control and worldwide shipping.",
+    "title": "China Sourcing – Morocco & Europe | La Porte de la Soie Commerce",
+    "desc": "Buying office in China for Morocco and Europe: direct factory sourcing, video quality control, sea and air freight, DDP delivery. Free PDF quote.",
     "skip": "Skip to content",
     "menu": "Menu",
     "nav.home": "Home",
-    "nav.method": "How we work",
+    "nav.method": "Services",
     "nav.about": "About us",
     "nav.network": "Network",
     "nav.catalogue": "Catalogue",
     "nav.contact": "Contact us",
     "cta.quote": "Request a quote",
     "call": "Call",
-    "hero.title": "Your purchases in China, delivered anywhere in the world.",
-    "hero.text": "We select the factories, negotiate prices, check quality and arrange shipping to the port of your choice.",
-    "hero.more": "See how we work",
-    "step.label": "Steps",
+    "hero.title": "Your purchases in China, delivered to Morocco, Europe and worldwide.",
+    "hero.text": "A team on the ground in Hangzhou and Yiwu to buy at factory price, check quality and deliver.",
+    "hero.more": "See our services",
+    "step.label": "Services",
     "s1": "Sourcing",
     "s2": "Inspection",
-    "s3": "Loading",
-    "s4": "Shipping",
-    "s5": "Delivery",
-    "st1.title": "Sourcing and negotiation",
+    "s3": "Freight",
+    "s4": "Delivery",
+    "st1.title": "Direct factory sourcing",
     "st1.text": "We identify the right factories for your needs and negotiate with them in Mandarin, with no middleman.",
-    "st2.title": "Quality control",
+    "st2.title": "Video quality control",
     "st2.text": "Our team checks quantities and conformity on site. You approve by video before paying the balance.",
-    "st3.title": "Consolidation and loading",
-    "st3.text": "Orders from several suppliers travel together, as shared freight (LCL) or a full container (FCL).",
-    "st4.title": "Shipping",
-    "st4.text": "By sea or by air, depending on volume and urgency.",
-    "st5.title": "Delivery to your chosen port",
-    "st5.text": "One contact follows your order from the factory to arrival.",
+    "st3.title": "Sea and air freight",
+    "st3.text": "Shared freight (LCL), full container (FCL) or air. Orders from several suppliers travel together.",
+    "st4.text": "From China to your port, depending on volume and urgency.",
+    "st5.title": "DDP delivery, Morocco and Europe",
+    "st5.text": "Goods delivered with duties and taxes included in Morocco and Europe. Elsewhere, delivery to the port you choose.",
     "day": "Day",
     "about.title": "About us",
     "about.lead": "A Moroccan company with a permanent team in China.",
@@ -431,9 +541,9 @@ export const texts = {
     "f2.t": "Presence",
     "f2.d": "Hangzhou and Yiwu, China",
     "f3.t": "Languages",
-    "f3.d": "French, Arabic, Darija, Mandarin",
-    "f4.t": "Terms",
-    "f4.d": "EXW or FOB, factory prices",
+    "f3.d": "French, Arabic, Darija, English, Mandarin",
+    "f4.t": "Incoterms",
+    "f4.d": "EXW, FOB, CIF, DDP",
     "role": "Founder and manager",
     "quote": "“Transparent access to the best Chinese factories, with a single contact at every stage.”",
     "net.title": "Global network",
@@ -455,11 +565,10 @@ export const texts = {
     "c.mail": "Email",
     "c.insta": "Instagram",
     "c.office": "Head office",
-    "c.city": "Casablanca, Morocco",
     "otherPort": "Other port",
     "top": "Back to top",
     "name": "Name or company",
-    "city": "City and country",
+    "city": "City and country (Morocco / Europe)",
     "mode": "Shipping method",
     "qty": "Quantity (pieces)",
     "details": "Product and specifications",
@@ -493,7 +602,11 @@ export const texts = {
       "newyork": "New York",
       "callao": "Callao (Lima)",
       "sanantonio": "San Antonio (Chile)",
-      "sydney": "Sydney"
+      "sydney": "Sydney",
+      "tangermed": "Tanger Med",
+      "valencia": "Valencia",
+      "lehavre": "Le Havre",
+      "antwerp": "Antwerp"
     },
     "hubs": {
       "yiwu": "Yiwu",
@@ -583,40 +696,93 @@ export const texts = {
       "daysAir": "6 to 9 days",
       "daysPort": "Depends on the port",
       "daysNone": "Depends on the factory"
-    }
+    },
+    "address": "Address",
+    "google": "See our Google profile",
+    "real.title": "Real quality checks",
+    "real.lead": "Inspections and loadings photographed by our team.",
+    "norm.title": "Standards and documents",
+    "norm.lead": "To be checked before ordering, depending on the product and destination.",
+    "norm.ma": "Morocco",
+    "norm.eu": "Europe",
+    "norm.more": "Import guides (in French)",
+    "norms": {
+      "ma": [
+        [
+          "CoC",
+          "Certificate of conformity for industrial products"
+        ],
+        [
+          "PortNet",
+          "Single window for foreign trade"
+        ],
+        [
+          "ONSSA",
+          "Food and agricultural products"
+        ],
+        [
+          "ANRT",
+          "Telecom and radio equipment"
+        ]
+      ],
+      "eu": [
+        [
+          "CE",
+          "European conformity marking"
+        ],
+        [
+          "RoHS",
+          "Hazardous substances in electronics"
+        ],
+        [
+          "REACH",
+          "Chemical substances"
+        ],
+        [
+          "EORI",
+          "Customs identification number"
+        ]
+      ]
+    },
+    "services": "Services needed",
+    "svc4": "DDP delivery (Morocco & Europe)",
+    "answer": "Direct reply from our team (FR / AR / Darija / EN)",
+    "tagline": "China sourcing – Morocco & Europe",
+    "leg.notice": "Legal notice",
+    "leg.privacy": "Privacy",
+    "leg.terms": "Terms of sale",
+    "leg.guides": "Guides"
   },
   "zh": {
-    "title": "La Porte de la Soie Commerce | 中国采购与国际贸易",
-    "desc": "中国采购办事处：寻找工厂、价格谈判、质量控制，并发运至世界各地。",
+    "title": "中国采购 – 摩洛哥与欧洲 | La Porte de la Soie Commerce",
+    "desc": "面向摩洛哥和欧洲的中国采购办事处：工厂直采、视频验货、海运与空运、DDP 交付。免费 PDF 报价单。",
     "skip": "跳至内容",
     "menu": "菜单",
     "nav.home": "首页",
-    "nav.method": "服务流程",
+    "nav.method": "服务",
     "nav.about": "关于我们",
     "nav.network": "全球网络",
     "nav.catalogue": "产品目录",
     "nav.contact": "联系我们",
     "cta.quote": "获取报价",
     "call": "致电",
-    "hero.title": "在中国采购，送达世界各地。",
-    "hero.text": "我们筛选工厂、谈判价格、控制质量，并安排货物发运至您指定的港口。",
-    "hero.more": "了解服务流程",
-    "step.label": "步骤",
+    "hero.title": "在中国采购，送达摩洛哥、欧洲及世界各地。",
+    "hero.text": "杭州和义乌驻地团队，以工厂价采购、控制质量并交付。",
+    "hero.more": "查看服务",
+    "step.label": "服务",
     "s1": "采购",
     "s2": "验货",
-    "s3": "装货",
-    "s4": "运输",
-    "s5": "交付",
-    "st1.title": "采购与谈判",
+    "s3": "货运",
+    "s4": "交付",
+    "st1.title": "工厂直采",
     "st1.text": "我们为您找到合适的工厂，并用普通话直接谈判，无中间商。",
-    "st2.title": "质量控制",
+    "st2.title": "视频质量控制",
     "st2.text": "我们的团队在现场核对数量与规格。您通过视频确认后再支付尾款。",
-    "st3.title": "集货与装货",
-    "st3.text": "多家供应商的订单合并发运，可选拼箱（LCL）或整柜（FCL）。",
-    "st4.title": "运输",
-    "st4.text": "根据货量和时效，选择海运或空运。",
-    "st5.title": "交付至指定港口",
-    "st5.text": "从工厂到抵达，由同一位联系人跟进您的订单。",
+    "st3.title": "海运与空运",
+    "st3.text": "拼箱（LCL）、整柜（FCL）或空运。多家供应商的订单合并运输。",
+    "st4.text": "根据货量和时效，从中国运至您的港口。",
+    "st5.title": "DDP 交付：摩洛哥与欧洲",
+    "st5.text": "在摩洛哥和欧洲完税交付。世界其他地区交付至指定港口。",
     "day": "天数",
     "about.title": "关于我们",
     "about.lead": "摩洛哥公司，中国常驻团队。",
@@ -626,9 +792,9 @@ export const texts = {
     "f2.t": "驻点",
     "f2.d": "中国杭州与义乌",
     "f3.t": "语言",
-    "f3.d": "法语、阿拉伯语、摩洛哥方言、普通话",
-    "f4.t": "贸易条款",
-    "f4.d": "EXW 或 FOB，工厂价",
+    "f3.d": "法语、阿拉伯语、摩洛哥方言、英语、普通话",
+    "f4.t": "贸易术语",
+    "f4.d": "EXW, FOB, CIF, DDP",
     "role": "创始人兼经理",
     "quote": "“让客户透明地对接中国优质工厂，每个环节都有同一位联系人。”",
     "net.title": "全球网络",
@@ -650,11 +816,10 @@ export const texts = {
     "c.mail": "邮箱",
     "c.insta": "Instagram",
     "c.office": "总部",
-    "c.city": "摩洛哥卡萨布兰卡",
     "otherPort": "其他港口",
     "top": "返回顶部",
     "name": "姓名或公司",
-    "city": "城市和国家",
+    "city": "城市和国家（摩洛哥 / 欧洲）",
     "mode": "运输方式",
     "qty": "数量（件）",
     "details": "产品及规格",
@@ -688,7 +853,11 @@ export const texts = {
       "newyork": "纽约",
       "callao": "卡亚俄（利马）",
       "sanantonio": "圣安东尼奥（智利）",
-      "sydney": "悉尼"
+      "sydney": "悉尼",
+      "tangermed": "丹吉尔地中海港",
+      "valencia": "瓦伦西亚",
+      "lehavre": "勒阿弗尔",
+      "antwerp": "安特卫普"
     },
     "hubs": {
       "yiwu": "义乌",
@@ -778,6 +947,61 @@ export const texts = {
       "daysAir": "6 至 9 天",
       "daysPort": "视港口而定",
       "daysNone": "视工厂而定"
-    }
+    },
+    "address": "地址",
+    "google": "查看 Google 商家资料",
+    "real.title": "真实质检记录",
+    "real.lead": "由我们团队拍摄的验货与装货照片。",
+    "norm.title": "标准与文件",
+    "norm.lead": "请在下单前根据产品和目的国核实。",
+    "norm.ma": "摩洛哥",
+    "norm.eu": "欧洲",
+    "norm.more": "进口指南（法语）",
+    "norms": {
+      "ma": [
+        [
+          "CoC",
+          "工业产品合格证书"
+        ],
+        [
+          "PortNet",
+          "外贸单一窗口"
+        ],
+        [
+          "ONSSA",
+          "食品与农产品"
+        ],
+        [
+          "ANRT",
+          "电信与无线电设备"
+        ]
+      ],
+      "eu": [
+        [
+          "CE",
+          "欧洲合格标志"
+        ],
+        [
+          "RoHS",
+          "电子产品有害物质"
+        ],
+        [
+          "REACH",
+          "化学物质"
+        ],
+        [
+          "EORI",
+          "海关识别号"
+        ]
+      ]
+    },
+    "services": "所需服务",
+    "svc4": "DDP 交付（摩洛哥与欧洲）",
+    "answer": "由我们的团队直接回复（FR / AR / Darija / EN）",
+    "tagline": "中国采购 – 摩洛哥与欧洲",
+    "leg.notice": "法律声明",
+    "leg.privacy": "隐私政策",
+    "leg.terms": "销售条款",
+    "leg.guides": "指南"
   }
 };

@@ -12,8 +12,13 @@ export const tarifs = {
   inspection: null // inspection vidéo, forfait par commande
 };
 
-// Numéros légaux imprimés en bas du devis. Laissez '' pour ne rien afficher.
+// Coordonnées et numéros légaux, utilisés sur tout le site et sur le devis.
+// Laissez ice, rc et capital à '' tant que vous ne les avez pas : rien ne s'affiche.
 export const societe = {
+  email: 'stafoux321@gmail.com', // à remplacer par contact@laportedelasoie.casa dès que cette boîte existe
+  adresse: 'Résidence El Hakim, 9 Rue Sayrafi, Lot 5, Av. 2 Mars, Casablanca 20490, Maroc',
+  fiche: 'https://g.page/r/CTCMBykRGzhNEAE',
   ice: '',
-  rc: ''
+  rc: '',
+  capital: ''
 };

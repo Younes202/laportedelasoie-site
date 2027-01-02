@@ -7,12 +7,16 @@ export const HUBS = {
   guangzhou: { at: [23.13, 113.26], port: 'guangzhou' }
 };
 
-// label: side of the point on which the name is written on the map
+// label: side of the point on which the name is written on the map. minor: named only when selected, to keep Europe readable
 export const PORTS = [
   { id: 'rotterdam', area: 'europe', at: [51.95, 4.1], label: 'left' },
   { id: 'marseille', area: 'europe', at: [43.3, 5.05], label: 'left' },
+  { id: 'valencia', area: 'europe', at: [39.44, -0.25], label: 'left', minor: true },
+  { id: 'lehavre', area: 'europe', at: [49.47, 0.1], label: 'left', minor: true },
+  { id: 'antwerp', area: 'europe', at: [51.3, 4.25], label: 'right', minor: true },
   { id: 'istanbul', area: 'europe', at: [41, 28.9], label: 'right' },
   { id: 'casablanca', area: 'africa', at: [33.6, -7.62], label: 'below' },
+  { id: 'tangermed', area: 'africa', at: [35.89, -5.5], label: 'left' },
   { id: 'dakar', area: 'africa', at: [14.7, -17.45], label: 'right' },
   { id: 'durban', area: 'africa', at: [-29.9, 31.05], label: 'left' },
   { id: 'jebelali', area: 'asia', at: [25, 55.05], label: 'left' },
@@ -40,6 +44,10 @@ const LEGS = {
   istanbul: ['west', [...SUEZ, [34, 28.3], [36, 27.6], [38, 25.4], [40, 25.8], [40.7, 27.6]]],
   marseille: ['west', [...SUEZ, [34.2, 23], [36, 15.5], [37.7, 10.4], [39.6, 7.3]]],
   casablanca: ['west', GIBRALTAR],
+  tangermed: ['west', GIBRALTAR.slice(0, -1)],
+  valencia: ['west', [...SUEZ, [34.2, 23], [36, 15.5], [37.7, 10.4], [38.3, 4]]],
+  lehavre: ['west', [...GIBRALTAR, [36.7, -9.9], [43.6, -10.3], [48.8, -6], [49.9, -1.5]]],
+  antwerp: ['west', [...GIBRALTAR, [36.7, -9.9], [43.6, -10.3], [48.8, -6], [50.3, -1], [51.3, 2]]],
   dakar: ['west', [...GIBRALTAR, [32, -11], [25, -17.5], [19, -18.6]]],
   rotterdam: ['west', [...GIBRALTAR, [36.7, -9.9], [43.6, -10.3], [48.8, -6], [50.3, -1], [51.3, 2]]],
   losangeles: ['east', [[35.5, 150], [41, 172], [42, 195], [39, 222]]],

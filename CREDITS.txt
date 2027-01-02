@@ -8,3 +8,4 @@ catalogue-6  photo-1700727448686-b314cb5f9948
 3D library: three.js, MIT licence (vendor/three-LICENSE.txt)
 Map outline: Natural Earth, public domain
 Earth imagery: NASA Blue Marble and Black Marble (public domain), via three-globe 2.31.0
+Fonts: Albert Sans, Cairo, Marcellus, SIL Open Font License

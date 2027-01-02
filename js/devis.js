@@ -44,7 +44,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
   const two = (n) => String(n).padStart(2, '0');
   const ref = `PS-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
   const logo = new Image();
-  logo.src = 'assets/logo-mark.png';
+  logo.src = '/assets/logo-mark.png';
   logo.onload = () => refresh();
 
   const x = () => texts[getLang()].quoteText;
@@ -61,6 +61,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
       qty: Math.round(val('sQty', 1, 1e7, 1)), unitPrice: val('sPrice', 0, 1e7, 0),
       perCarton: Math.round(val('sPer', 1, 1e5, 1)), kgCarton: val('sKg', 0.1, 2000, 1),
       l: val('sL', 1, 1200, 1), w: val('sW', 1, 240, 1), h: val('sH', 1, 270, 1),
+      services: [...form.querySelectorAll('[name=svc]:checked')].map((c) => ['st1.title', 'st2.title', 'st3.title', 'svc4'][c.value - 1]),
       details: $('fDesc').value.trim(), name: $('fName').value.trim(), city: $('fCity').value.trim(), phone: $('fPhone').value.trim()
     };
   }
@@ -160,6 +161,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
     row(T['s.hub'], hubName(i.hub), y);
     row(texts[getLang()].qty.replace(/\s*[(\uff08].*/, ''), `${num(i.qty)} ${T.pieces}`, y, R); y += 40;
     if (i.unitPrice > 0) { text(T.clientPrice, M, y, { size: 21, color: '#5a6379' }); text(`${num(i.unitPrice, 2)} USD`, W - M, y, { size: 22, weight: 600, end: true }); y += 40; }
+    if (i.services.length) { text(texts[getLang()].services, M, y, { size: 21, color: '#5a6379' }); y = wrap(i.services.map((k) => texts[getLang()][k]).join(rtl ? '، ' : ', '), M + 250, y, W - 2 * M - 250, 2, { size: 21, weight: 600 }) + 10; }
     if (i.details) y = wrap(i.details, M, y + 4, W - 2 * M, 5, { size: 21 });
 
     y += 54;
@@ -194,7 +196,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
     wrap(T.note, M, y, W - 2 * M, 4, { size: 18, color: '#44506b' });
 
     rect(M, H - 96, W - 2 * M, 1, '#a89c7f');
-    text('\u2066+212 6 88 57 18 26   stafoux321@gmail.com   laportedelasoie.casa\u2069', M, H - 60, { size: 19, color: '#44506b' });
+    text(`\u2066+212 6 88 57 18 26   ${societe.email}   laportedelasoie.casa\u2069`, M, H - 60, { size: 19, color: '#44506b' });
     const legal = [societe.ice && `ICE ${societe.ice}`, societe.rc && `RC ${societe.rc}`].filter(Boolean).join('   ');
     if (legal) text(legal, W - M, H - 60, { size: 19, color: '#44506b', end: true });
   }
@@ -244,6 +246,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
       `• ${T.ref} : ${ref}`,
       `• ${T.client} : ${i.name}, ${i.city}${i.phone ? `, ${i.phone}` : ''}`,
       `• ${T['s.sector']} : ${sectorName(i.sector)}`,
+      i.services.length ? `• ${texts[getLang()].services} : ${i.services.map((k) => texts[getLang()][k]).join(', ')}` : '',
       `• ${T.request} : ${num(i.qty)} ${T.pieces}${i.details ? `, ${i.details}` : ''}`,
       `• ${T.logistics} : ${modeName(r)}, ${num(r.m3, 2)} m³, ${num(r.kg)} kg`,
       r.mode === 'none' ? '' : `• ${T.route} : ${hubName(i.hub)} → ${portName(i)}`
