@@ -301,7 +301,7 @@ footer a { display: inline-flex; align-items: center; min-height: 40px; }
   .about-head, .sim-grid, .net-grid, .norm-grid, .foot { grid-template-columns: 1fr; }
   .doc-page { padding-bottom: 0; background: var(--ivory); }
   .doc-page .top-end .btn { display: inline-flex; min-height: 40px; padding: 4px 12px; font-size: .85rem; white-space: nowrap; }
-  .doc-link { display: none; }
+  .doc-link, .doc-page .brand-mark { display: none; }
   .norms { padding-block: 64px; }
   .real { padding-top: 0; }
   .about-head .big { font-size: 1.35rem; }
