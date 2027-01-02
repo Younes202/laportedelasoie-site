@@ -1,85 +1,41 @@
-import { translations, hubsData } from './content.js';
-import { createDevis, devisText } from './devis.js';
-import { translations2, hubs2, more, extra2, devisText2 } from './langs.js';
+import { texts } from './texts.js';
+import { HUBS, PORTS, AREAS, seaDays } from './network.js';
+import { createDevis } from './devis.js';
 
-const extra = {
-  fr: {
-    'x.skip': 'Aller au catalogue',
-    'x.from': 'Chine',
-    'x.to': 'Casablanca',
-    'x.tanger': 'Tanger Med',
-    'x.day': 'Jour',
-    'x.transit': 'Fret maritime vers le Maroc : environ 28 à 35 jours',
-    'x.freight': 'Acheminement',
-    'x.openWa': 'Ouvrir WhatsApp',
-    phases: ['La porte', 'À l’usine', 'Inspection', 'Chargement', 'En mer', 'Arrivée'],
-    hubs: { yiwu: 'Yiwu', ningbo: 'Ningbo', hangzhou: 'Hangzhou', guangzhou: 'Guangzhou' }
-  },
-  ar: {
-    'x.skip': 'انتقل إلى الكتالوج',
-    'x.from': 'الصين',
-    'x.to': 'الدار البيضاء',
-    'x.tanger': 'طنجة المتوسط',
-    'x.day': 'اليوم',
-    'x.transit': 'الشحن البحري إلى المغرب: حوالي 28 إلى 35 يوماً',
-    'x.freight': 'مدة الشحن',
-    'x.openWa': 'افتح واتساب',
-    phases: ['البوابة', 'في المصنع', 'الفحص', 'التحميل', 'في البحر', 'الوصول'],
-    hubs: { yiwu: 'إيوو', ningbo: 'نينغبو', hangzhou: 'هانغتشو', guangzhou: 'قوانغتشو' }
-  }
-};
-
-Object.assign(translations, translations2);
-Object.assign(devisText, devisText2);
-Object.assign(extra, extra2);
-for (const [k, v] of Object.entries(hubs2)) Object.assign(hubsData[k], v);
-for (const l of Object.keys(extra)) Object.assign(extra[l], devisText[l], more[l]);
 const HTML_LANG = { fr: 'fr', ar: 'ar', en: 'en', zh: 'zh-Hans' };
-
-const products = [
-  { cat: 'Pack', place: 'Yiwu • Guangdong', color: '#9c3b2e' },
-  { cat: 'Chr', place: 'Guangzhou • Foshan', color: '#1d5a63' },
-  { cat: 'Led', place: 'Hangzhou • Zhongshan', color: '#b98a1f' },
-  { cat: 'Auto', place: 'Ningbo • Yongkang', color: '#2b3f73' },
-  { cat: 'Marine', place: 'Ningbo • Qingdao', color: '#2f6b86' },
-  { cat: 'Marine', place: 'OEM • Private Label', color: '#6e2f3d' }
+const PRODUCTS = [
+  { place: 'Yiwu, Guangdong', color: '#9c3b2e' },
+  { place: 'Guangzhou, Foshan', color: '#1d5a63' },
+  { place: 'Hangzhou, Zhongshan', color: '#b98a1f' },
+  { place: 'Ningbo, Yongkang', color: '#2b3f73' },
+  { place: 'Ningbo, Qingdao', color: '#2f6b86' },
+  { place: 'OEM', color: '#6e2f3d' }
 ];
-const cats = ['All', 'Pack', 'Chr', 'Led', 'Auto', 'Marine'];
 
 const $ = (id) => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const state = { lang: 'fr', hub: 'yiwu', cat: 'All', phase: -1, day: 0 };
+const state = { lang: 'fr', hub: 'yiwu', port: 'rotterdam', day: 0, step: -1 };
 let world = null;
 
-const t = (key) => extra[state.lang][key] ?? translations[state.lang][key] ?? '';
+const T = () => texts[state.lang];
+const t = (key) => (key.startsWith('q.') ? T().quoteText[`s.${key.slice(2)}`] : T()[key]) ?? '';
 
 /* ---------- Catalogue ---------- */
-products.forEach((p, i) => {
+PRODUCTS.forEach((p, i) => {
   const li = document.createElement('li');
-  li.dataset.cat = p.cat;
   li.style.setProperty('--c', p.color);
   li.innerHTML = `
     <div class="box"><img src="assets/catalogue-${i + 1}.jpg" width="1000" height="700" loading="lazy" alt="">
       <span class="leaf leaf-l"></span><span class="leaf leaf-r"></span></div>
+    <h3 data-i18n="p${i + 1}.title"></h3>
+    <p class="desc" data-i18n="p${i + 1}.text"></p>
     <p class="place"><bdi>${p.place}</bdi></p>
-    <h3 data-i18n="prod.p${i + 1}Title"></h3>
-    <p class="desc" data-i18n="prod.p${i + 1}Desc"></p>
-    <button type="button" class="ask" data-i18n="prod.cta"></button>`;
+    <button type="button" class="ask" data-i18n="cat.cta"></button>`;
   li.querySelector('.ask').addEventListener('click', () => devis.prefill({ sector: String(i + 1) }));
   $('yard').append(li);
-});
-cats.forEach((c) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.dataset.i18n = `cat.filter${c}`;
-  b.setAttribute('aria-pressed', c === 'All');
-  b.addEventListener('click', () => {
-    state.cat = c;
-    [...$('filters').children].forEach((x) => x.setAttribute('aria-pressed', x === b));
-    [...$('yard').children].forEach((x) => { x.hidden = c !== 'All' && x.dataset.cat !== c; });
-    $('yard').scrollTo({ left: 0 });
-  });
-  $('filters').append(b);
+  const o = new Option('', String(i + 1));
+  o.dataset.i18n = `p${i + 1}.title`;
+  $('sSector').add(o);
 });
 const doors = new IntersectionObserver((entries) => entries.forEach((e) => {
   if (!e.isIntersecting) return;
@@ -88,42 +44,73 @@ const doors = new IntersectionObserver((entries) => entries.forEach((e) => {
 }), { threshold: 0.75 });
 document.querySelectorAll('.box').forEach((b) => doors.observe(b));
 
+/* ---------- Network ---------- */
+const pressable = (parent, attr, value, pick) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.dataset[attr] = value;
+  b.addEventListener('click', () => pick(value));
+  parent.append(b);
+  return b;
+};
+const pickHub = (id) => { state.hub = id; renderRoute(); };
+const pickPort = (id) => { state.port = id; renderRoute(); };
+
+for (const id of Object.keys(HUBS)) {
+  const b = pressable($('hubList'), 'hub', id, pickHub);
+  b.append(document.createElement('strong'), document.createElement('span'));
+  $('sHub').add(new Option('', id));
+}
+for (const area of AREAS) {
+  const group = document.createElement('div');
+  const head = document.createElement('h4');
+  head.dataset.area = area;
+  group.append(head);
+  const opt = document.createElement('optgroup');
+  opt.dataset.area = area;
+  for (const p of PORTS.filter((x) => x.area === area)) {
+    pressable(group, 'port', p.id, pickPort);
+    opt.append(new Option('', p.id));
+  }
+  $('portList').append(group);
+  $('sPort').append(opt);
+}
+$('sPort').append(new Option('', 'other'));
+for (const p of PORTS) {
+  const s = document.createElement('span');
+  s.dataset.port = p.id;
+  s.className = `at-${p.label}`;
+  s.addEventListener('click', () => pickPort(p.id));
+  $('mapLabels').append(s);
+}
+$('mapLabels').append(Object.assign(document.createElement('span'), { className: 'at-right from', id: 'fromLabel' }));
+
+function renderRoute() {
+  const x = T();
+  document.querySelectorAll('[data-hub]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.hub === state.hub));
+  document.querySelectorAll('button[data-port]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.port === state.port));
+  document.querySelectorAll('#mapLabels [data-port]').forEach((s) => s.classList.toggle('on', s.dataset.port === state.port));
+  $('fromLabel').textContent = x.hubs[state.hub];
+  const arrow = state.lang === 'ar' ? '←' : '→';
+  $('routeName').textContent = `${x.hubs[state.hub]} ${arrow} ${x.ports[state.port]}`;
+  const [a, b] = seaDays(state.hub, state.port);
+  $('routeTime').textContent = x['net.time'].replace('{a}', a).replace('{b}', b);
+  world?.setRoute(state.hub, state.port);
+}
+$('routeQuote').addEventListener('click', () => devis.prefill({ hub: state.hub, port: state.port }));
+document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-view]').forEach((o) => o.setAttribute('aria-pressed', o === b));
+  world?.setView(b.dataset.view);
+}));
+
 /* ---------- Quote simulator ---------- */
-products.forEach((p, i) => $('sSector').add(new Option('', String(i + 1))));
-[...$('sSector').options].forEach((o, i) => { o.dataset.i18n = `prod.p${i + 1}Title`; });
-Object.keys(hubsData).forEach((k) => $('sHub').add(new Option(k, k)));
 const devis = createDevis({
   getLang: () => state.lang,
-  sectorName: (v) => t(`prod.p${v}Title`),
-  hubName: (k) => extra[state.lang].hubs[k]
+  sectorName: (v) => t(`p${v}.title`),
+  hubName: (k) => T().hubs[k]
 });
 
-/* ---------- Factory hubs ---------- */
-function renderHub() {
-  const c = hubsData[state.hub][state.lang];
-  $('hubBadge').textContent = c.badge;
-  $('hubTitle').textContent = c.title;
-  $('hubProvince').textContent = c.province;
-  $('hubDesc').textContent = c.desc;
-  $('hubSpec').textContent = c.specialties;
-  $('hubMoq').textContent = c.moq;
-  $('hubTransit').textContent = c.transit;
-  document.querySelectorAll('#hubTabs button').forEach((b) => {
-    b.textContent = extra[state.lang].tabs[b.dataset.hub];
-    b.setAttribute('aria-pressed', b.dataset.hub === state.hub);
-  });
-  $('pinHub').textContent = extra[state.lang].hubs[state.hub];
-}
-$('hubTabs').addEventListener('click', (e) => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  state.hub = b.dataset.hub;
-  renderHub();
-  world?.setHub(state.hub);
-});
-$('hubQuote').addEventListener('click', () => devis.prefill({ hub: state.hub }));
-
-/* ---------- Phone menu ---------- */
+/* ---------- Menu: opens on small screens, and shows the section being read ---------- */
 function setMenu(open) {
   document.querySelector('.top').classList.toggle('menu-open', open);
   $('menuBtn').setAttribute('aria-expanded', open);
@@ -136,20 +123,66 @@ document.addEventListener('keydown', (e) => {
   setMenu(false);
   $('menuBtn').focus();
 });
+const links = [...document.querySelectorAll('#menu a')];
+const marks = links.map((a) => document.querySelector(a.hash));
+function showSection() {
+  let now = 0;
+  marks.forEach((m, i) => { if (m.getBoundingClientRect().top < innerHeight * 0.45) now = i; });
+  links.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+}
+addEventListener('scroll', showSection, { passive: true });
+
+/* ---------- Step path ---------- */
+const stepLinks = [...document.querySelectorAll('#steps a')];
+const toStep = (e) => {
+  const a = e.target.closest('a[href^="#etape-"], a[href="#methode"]');
+  if (!a) return;
+  e.preventDefault();
+  const target = a.hash === '#methode' ? $('etape-1') : document.querySelector(a.hash);
+  const r = target.getBoundingClientRect();
+  scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight / 2 });
+};
+document.addEventListener('click', toStep);
+
+function onVoyage(u, day, active) { // u: 0 at the gate, then 1 to 5 for the steps
+  $('steps').classList.toggle('on', active);
+  $('steps').style.setProperty('--p', Math.max(0, Math.min(1, (u - 1) / 4)).toFixed(4));
+  const step = Math.floor(u + 0.35);
+  if (step !== state.step) {
+    state.step = step;
+    stepLinks.forEach((a, i) => {
+      a.classList.toggle('done', i + 1 <= step);
+      if (i + 1 === step) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+    });
+  }
+  if (day !== state.day) {
+    state.day = day;
+    $('dayNum').textContent = day;
+  }
+}
 
 /* ---------- Language ---------- */
 function setLang(lang) {
   state.lang = lang;
-  document.documentElement.lang = HTML_LANG[lang];
-  document.title = extra[lang].title;
+  const x = T(), root = document.documentElement;
+  root.lang = HTML_LANG[lang];
+  root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = x.title;
+  document.querySelector('meta[name="description"]').content = x.desc;
   $('lang').value = lang;
-  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»'); });
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n).replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/ ([:;?!])/g, '\u00a0$1'); });
   document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
   document.querySelectorAll('[data-i18n-label]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.i18nLabel)));
-  [...$('sHub').options].forEach((o) => { o.textContent = extra[lang].hubs[o.value]; });
-  state.phase = -1;
-  renderHub();
+  document.querySelectorAll('#hubList button').forEach((b) => {
+    b.children[0].textContent = x.hubs[b.dataset.hub];
+    b.children[1].textContent = x.hubInfo[b.dataset.hub];
+  });
+  document.querySelectorAll('h4[data-area]').forEach((h) => { h.textContent = x.areas[h.dataset.area]; });
+  document.querySelectorAll('optgroup[data-area]').forEach((g) => { g.label = x.areas[g.dataset.area]; });
+  document.querySelectorAll('button[data-port], #mapLabels [data-port]').forEach((b) => { b.textContent = b.tagName === 'SPAN' ? x.ports[b.dataset.port].replace(/\s*[(（].*/, '') : x.ports[b.dataset.port]; });
+  [...$('sHub').options].forEach((o) => { o.textContent = x.hubs[o.value]; });
+  [...$('sPort').options].forEach((o) => { o.textContent = x.ports[o.value] ?? x.otherPort; });
+  renderRoute();
   devis.refresh();
   try { localStorage.setItem('lang', lang); } catch { /* storage unavailable */ }
   world?.measure();
@@ -177,31 +210,18 @@ if (matchMedia('(hover: hover)').matches) {
   el.addEventListener('pointerleave', () => { el.style.setProperty('--ry', '0deg'); el.style.setProperty('--rx', '0deg'); });
 }
 
-/* ---------- Voyage read-out ---------- */
-function onVoyage(u, day, active) {
-  $('hud').classList.toggle('on', active);
-  $('hud').style.setProperty('--p', Math.min(1, u / 5).toFixed(4));
-  const phase = Math.max(0, Math.min(5, Math.round(u)));
-  if (phase !== state.phase) {
-    state.phase = phase;
-    $('hudPhase').textContent = extra[state.lang].phases[phase];
-  }
-  if (day !== state.day) {
-    state.day = day;
-    $('dayNum').textContent = day;
-  }
-}
-
+/* ---------- Start ---------- */
 let saved = null;
 try { saved = localStorage.getItem('lang'); } catch { /* storage unavailable */ }
 // A link can open the site in one language, for example laportedelasoie.casa/?lang=zh
 const wanted = new URLSearchParams(location.search).get('lang');
 setLang([wanted, saved].find((l) => Object.hasOwn(HTML_LANG, l)) ?? 'fr');
+showSection();
 
 // The page stays complete without 3D: the scene only adds to it.
 import('./scene.js')
   .then(({ createWorld }) => {
     world = createWorld({ canvas: $('scene'), onVoyage, reduced });
-    world.setHub(state.hub);
+    world.setRoute(state.hub, state.port);
   })
   .catch((err) => console.warn('3D scene unavailable:', err));

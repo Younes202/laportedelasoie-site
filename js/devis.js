@@ -1,82 +1,7 @@
 import { compute } from './calcul.js';
 import { tarifs, societe } from './tarifs.js';
-
-export const devisText = {
-  fr: {
-    's.lead': 'Le volume, le transport conseillé et le devis se mettent à jour pendant la saisie.',
-    's.need': 'Votre besoin',
-    's.sector': 'Secteur',
-    's.hub': 'Pôle de sourcing',
-    's.qty': 'Quantité (pièces)',
-    's.price': 'Prix usine par pièce, en MAD (si connu)',
-    's.pack': 'Emballage',
-    's.packHelp': 'Valeurs d’exemple : remplacez-les par celles de votre produit si vous les connaissez.',
-    's.per': 'Pièces par carton',
-    's.kg': 'Poids du carton (kg)',
-    's.l': 'Longueur (cm)', 's.w': 'Largeur (cm)', 's.h': 'Hauteur (cm)',
-    's.ship': 'Transport',
-    's.port': 'Arrivée au Maroc',
-    's.auto': 'Conseillez-moi',
-    's.lcl': 'Groupage maritime (LCL)', 's.fcl20': "Conteneur complet 20'", 's.fcl40': "Conteneur complet 40'", 's.air': 'Fret aérien', 's.none': 'Sourcing usine uniquement',
-    's.you': 'Vos coordonnées',
-    's.phone': 'Téléphone (facultatif)',
-    's.vol': 'Volume', 's.weight': 'Poids', 's.mode': 'Mode', 's.time': 'Délai indicatif',
-    's.download': 'Télécharger mon devis (PDF)',
-    's.preview': 'Aperçu du devis',
-    's.casa': 'Casablanca', 's.tanger': 'Tanger Med',
-    doc: 'Devis estimatif', ref: 'Référence', date: 'Date', client: 'Client', city: 'Ville', phone: 'Téléphone',
-    request: 'Demande', logistics: 'Transport', cartons: 'Cartons', carton: 'Carton', containers: 'Conteneurs', route: 'Trajet',
-    estimate: 'Estimation', amount: 'Montant (MAD)', goods: 'Marchandise, prix usine', freight: 'Fret', fee: 'Commission de sourcing', inspection: 'Inspection vidéo avant solde', duty: 'Droits de douane et TVA à l’import',
-    confirm: 'À confirmer', total: 'Total estimé hors douane', partial: 'Sous-total connu',
-    pieces: 'pièces', perCarton: 'pièces par carton', noTransport: 'Non inclus',
-    clientPrice: 'Prix par pièce indiqué par le client',
-    note: 'Document estimatif, établi à partir des informations saisies par le client. Il ne constitue pas une offre ferme. Les prix, le fret, les droits de douane et les délais sont confirmés par La Porte de la Soie Commerce avant toute commande.',
-    days: { sea: '28 à 35 jours', guangzhou: '26 à 33 jours', hangzhou: 'environ 30 jours', air: '6 à 9 jours', none: 'Selon l’usine' },
-    fillText: (n, p) => `${n > 1 ? `${n} conteneurs, remplis` : 'Conteneur rempli'} à ${p}\u00a0%`,
-    lclText: (p) => `Environ ${p}\u00a0% d'un conteneur 20'`,
-    done: 'Votre devis est téléchargé.',
-    sent: 'Le devis PDF est téléchargé et le résumé est copié. Dans WhatsApp, collez le résumé et joignez le PDF.',
-    noCopy: 'Le devis PDF est téléchargé, mais le résumé n’a pas pu être copié. Copiez le texte ci-dessous et joignez le PDF dans WhatsApp.',
-    failed: 'Le PDF n’a pas pu être créé. Rechargez la page, puis réessayez.'
-  },
-  ar: {
-    's.lead': 'يتم تحديث الحجم ووسيلة الشحن المقترحة وعرض السعر مباشرة أثناء الكتابة.',
-    's.need': 'طلبك',
-    's.sector': 'القطاع',
-    's.hub': 'قطب التوريد',
-    's.qty': 'الكمية (قطعة)',
-    's.price': 'سعر المصنع للقطعة بالدرهم (إن كان معروفاً)',
-    's.pack': 'التغليف',
-    's.packHelp': 'هذه قيم للمثال فقط: استبدلها بقيم منتجك إذا كنت تعرفها.',
-    's.per': 'عدد القطع في الكرتون',
-    's.kg': 'وزن الكرتون (كغ)',
-    's.l': 'الطول (سم)', 's.w': 'العرض (سم)', 's.h': 'الارتفاع (سم)',
-    's.ship': 'الشحن',
-    's.port': 'الوصول إلى المغرب',
-    's.auto': 'اقترحوا علي الأنسب',
-    's.lcl': 'شحن بحري مشترك (LCL)', 's.fcl20': 'حاوية كاملة 20 قدم', 's.fcl40': 'حاوية كاملة 40 قدم', 's.air': 'شحن جوي', 's.none': 'توريد من المصنع فقط',
-    's.you': 'معلوماتك',
-    's.phone': 'الهاتف (اختياري)',
-    's.vol': 'الحجم', 's.weight': 'الوزن', 's.mode': 'الوسيلة', 's.time': 'المدة التقريبية',
-    's.download': 'تحميل عرض السعر (PDF)',
-    's.preview': 'معاينة عرض السعر',
-    's.casa': 'الدار البيضاء', 's.tanger': 'طنجة المتوسط',
-    doc: 'عرض سعر تقديري', ref: 'المرجع', date: 'التاريخ', client: 'العميل', city: 'المدينة', phone: 'الهاتف',
-    request: 'الطلب', logistics: 'الشحن', cartons: 'عدد الكراتين', carton: 'الكرتون', containers: 'عدد الحاويات', route: 'المسار',
-    estimate: 'التقدير', amount: 'المبلغ (درهم)', goods: 'البضاعة، سعر المصنع', freight: 'الشحن', fee: 'عمولة التوريد', inspection: 'الفحص بالفيديو قبل السداد', duty: 'الرسوم الجمركية وضريبة الاستيراد',
-    confirm: 'يؤكد لاحقاً', total: 'المجموع التقديري دون الجمارك', partial: 'مجموع المبالغ المعروفة',
-    pieces: 'قطعة', perCarton: 'قطعة في الكرتون', noTransport: 'غير مشمول',
-    clientPrice: 'سعر القطعة حسب إفادة العميل',
-    note: 'وثيقة تقديرية تم إعدادها بناءً على المعلومات التي أدخلها العميل، ولا تشكل عرضاً نهائياً. يتم تأكيد الأسعار والشحن والرسوم الجمركية والآجال من طرف شركة La Porte de la Soie Commerce قبل أي طلبية.',
-    days: { sea: 'من 28 إلى 35 يوماً', guangzhou: 'من 26 إلى 33 يوماً', hangzhou: 'حوالي 30 يوماً', air: 'من 6 إلى 9 أيام', none: 'حسب المصنع' },
-    fillText: (n, p) => (n > 1 ? `عدد الحاويات ${n}، نسبة الامتلاء ${p}%` : `نسبة امتلاء الحاوية ${p}%`),
-    lclText: (p) => `حوالي ${p}% من حاوية 20 قدم`,
-    done: 'تم تحميل عرض السعر.',
-    sent: 'تم تحميل ملف PDF ونسخ الملخص. في واتساب، الصق الملخص وأرفق ملف PDF.',
-    noCopy: 'تم تحميل ملف PDF لكن تعذر نسخ الملخص. انسخ النص أدناه وأرفق ملف PDF في واتساب.',
-    failed: 'تعذر إنشاء ملف PDF. أعد تحميل الصفحة ثم حاول مرة أخرى.'
-  }
-};
+import { texts } from './texts.js';
+import { PORTS, seaDays } from './network.js';
 
 const WA = 'https://wa.me/message/4QGVGSIUXDRVP1';
 const $ = (id) => document.getElementById(id);
@@ -122,7 +47,8 @@ export function createDevis({ getLang, sectorName, hubName }) {
   logo.src = 'assets/logo-mark.png';
   logo.onload = () => refresh();
 
-  const x = () => devisText[getLang()];
+  const x = () => texts[getLang()].quoteText;
+  const fillIn = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   const num = (v, d = 0) => new Intl.NumberFormat(LOCALE[getLang()], { maximumFractionDigits: d, minimumFractionDigits: d }).format(v).replace(/\u202f/g, '\u00a0');
   const val = (id, min, max, fallback) => {
     const v = parseFloat($(id).value);
@@ -139,12 +65,14 @@ export function createDevis({ getLang, sectorName, hubName }) {
     };
   }
   const delay = (r, i) => {
-    const d = x().days;
-    if (r.mode === 'air' || r.mode === 'none') return d[r.mode];
-    return d[i.hub] ?? d.sea;
+    if (r.mode === 'air') return x().daysAir;
+    if (r.mode === 'none') return x().daysNone;
+    if (!PORTS.some((k) => k.id === i.port)) return x().daysPort;
+    const [a, b] = seaDays(i.hub, i.port);
+    return fillIn(x().daysSea, { a, b });
   };
   const modeName = (r) => x()[`s.${r.mode}`] + (r.containers > 1 ? ` × ${r.containers}` : '');
-  const portName = (i) => x()[i.port === 'tanger' ? 's.tanger' : 's.casa'];
+  const portName = (i) => texts[getLang()].ports[i.port] ?? texts[getLang()].otherPort;
 
   /* Isometric container that fills with the visitor's volume */
   function drawBox(r) {
@@ -170,7 +98,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
     g += poly([P(0, 0, NZ), P(NX, 0, NZ), P(NX, NY, NZ), P(0, NY, NZ)], 'none', '#d9b248');
     $('boxArt').innerHTML = g;
     const pct = num(Math.max(1, Math.round(r.fill * 100)));
-    $('boxText').textContent = r.mode === 'none' ? '' : r.containers ? x().fillText(r.containers, pct) : x().lclText(pct);
+    $('boxText').textContent = r.mode === 'none' ? '' : fillIn(r.containers > 1 ? x().fillN : r.containers ? x().fill1 : x().fillLcl, { n: r.containers, p: pct });
   }
 
   /* The devis page itself */
@@ -230,13 +158,13 @@ export function createDevis({ getLang, sectorName, hubName }) {
     let y = 456;
     row(T['s.sector'], sectorName(i.sector), y, M, W - 2 * M - 190); y += 40;
     row(T['s.hub'], hubName(i.hub), y);
-    row(T['s.qty'].replace(/\s*[(\uff08].*/, ''), `${num(i.qty)} ${T.pieces}`, y, R); y += 40;
-    if (i.unitPrice > 0) { text(T.clientPrice, M, y, { size: 21, color: '#5a6379' }); text(`${num(i.unitPrice, 2)} MAD`, W - M, y, { size: 22, weight: 600, end: true }); y += 40; }
+    row(texts[getLang()].qty.replace(/\s*[(\uff08].*/, ''), `${num(i.qty)} ${T.pieces}`, y, R); y += 40;
+    if (i.unitPrice > 0) { text(T.clientPrice, M, y, { size: 21, color: '#5a6379' }); text(`${num(i.unitPrice, 2)} USD`, W - M, y, { size: 22, weight: 600, end: true }); y += 40; }
     if (i.details) y = wrap(i.details, M, y + 4, W - 2 * M, 5, { size: 21 });
 
     y += 54;
     head(T.logistics, y); y += 60;
-    row(T['s.mode'], modeName(r), y); row(T['s.time'], r.mode === 'none' ? T.days.none : delay(r, i), y, R); y += 40;
+    row(T['s.mode'], modeName(r), y); row(T['s.time'], delay(r, i), y, R); y += 40;
     row(T.route, r.mode === 'none' ? T.noTransport : `${hubName(i.hub)} ${rtl ? '←' : '→'} ${portName(i)}`, y); row(T.cartons, `${num(r.cartons)} (${num(i.perCarton)} ${T.perCarton})`, y, R); y += 40;
     row(T['s.vol'], `${num(r.m3, 2)} m³`, y); row(T['s.weight'], `${num(r.kg)} kg`, y, R); y += 40;
     row(T.carton, `\u2066${num(i.l)} × ${num(i.w)} × ${num(i.h)} cm, ${num(i.kgCarton, i.kgCarton % 1 ? 1 : 0)} kg\u2069`, y);
@@ -261,7 +189,7 @@ export function createDevis({ getLang, sectorName, hubName }) {
     });
     rect(M, y + 8, W - 2 * M, 66, '#0d1730');
     text(r.complete || r.total == null ? T.total : T.partial, M + 16, y + 50, { size: 25, weight: 600, color: '#f5efe1' });
-    text(r.total == null ? T.confirm : `${num(r.total, 2)} MAD`, W - M - 16, y + 50, { size: 29, weight: 700, color: '#d9b248', end: true });
+    text(r.total == null ? T.confirm : `${num(r.total, 2)} USD`, W - M - 16, y + 50, { size: 29, weight: 700, color: '#d9b248', end: true });
     y += 118;
     wrap(T.note, M, y, W - 2 * M, 4, { size: 18, color: '#44506b' });
 
@@ -349,12 +277,12 @@ export function createDevis({ getLang, sectorName, hubName }) {
 
   return {
     refresh() { refresh(); fonts().then(refresh); },
-    prefill({ sector, hub, details }) {
+    prefill({ sector, hub, port }) {
       if (sector) $('sSector').value = sector;
       if (hub) $('sHub').value = hub;
-      if (details) $('fDesc').value = details;
+      if (port) $('sPort').value = port;
       refresh();
-      $('cotation').scrollIntoView();
+      $('contact').scrollIntoView();
       $('sQty').focus({ preventScroll: true });
     }
   };

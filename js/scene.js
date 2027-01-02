@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import land from './land.js';
+import { HUBS, PORTS, route } from './network.js';
 
 const { clamp, lerp, smoothstep, degToRad } = THREE.MathUtils;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -879,153 +879,154 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     port.into(city); ground.into(city);
   }
 
-  /* ================= Globe ================= */
+  /* ================= World: a satellite globe that unrolls into a flat map ================= */
   const gScene = new THREE.Scene();
   gScene.background = new THREE.Color(0x050a1a);
-  const gCam = new THREE.PerspectiveCamera(34, 1, 0.1, 50);
+  const gCam = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
   const globe = new THREE.Group();
   gScene.add(globe);
+  const WEST = -30, FW = 5.2; // the flat map is cut in the Atlantic, so every route from China stays in one piece
   const toVec = (lat, lon, r = 1) => {
     const a = degToRad(lat), b = degToRad(lon);
     return V(Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)).multiplyScalar(r);
   };
-  globe.add(new THREE.Mesh(new THREE.SphereGeometry(0.992, 64, 48), new THREE.ShaderMaterial({
+  const toFlat = (lat, lon, z = 0) => V(((lon - WEST) / 360 - 0.5) * FW, (lat / 360) * FW - 0.16, z);
+  const place = (target, lat, lon, lift, m) => target.copy(toVec(lat, lon, 1 + lift)).lerp(toFlat(lat, lon, lift), m);
+  const uFlat = { value: 0 };
+  const world = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 160, 80), new THREE.ShaderMaterial({
+    uniforms: { uDay: { value: null }, uData: { value: null }, uReady: { value: 0 }, uFlat },
+    vertexShader: `uniform float uFlat; varying vec2 vU; varying vec2 vS; varying vec3 vN, vV;
+      void main(){
+        vS = uv;
+        float lon = radians(${WEST.toFixed(1)} + 360. * uv.x), lat = (uv.y - .5) * 3.14159265;
+        vec3 s = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
+        vec3 f = vec3((uv.x - .5) * ${FW.toFixed(1)}, (uv.y - .5) * ${(FW / 2).toFixed(1)} - .16, 0.);
+        vU = vec2((${WEST.toFixed(1)} + 360. * uv.x + 180.) / 360., uv.y);
+        vec4 p = modelViewMatrix * vec4(mix(s, f, uFlat), 1.);
+        vN = normalize(normalMatrix * mix(s, vec3(0., 0., 1.), uFlat)); vV = normalize(-p.xyz);
+        gl_Position = projectionMatrix * p;
+      }`,
+    fragmentShader: `uniform sampler2D uDay, uData; uniform float uReady, uFlat; varying vec2 vU, vS; varying vec3 vN, vV;
+      void main(){
+        vec3 day = mix(vec3(.01, .03, .09), pow(texture2D(uDay, vU).rgb, vec3(2.2)) * 1.75, uReady);
+        vec3 d = texture2D(uData, vU).rgb * uReady;
+        vec2 e = vec2(1. / 2048., 1. / 1024.) * 1.2;
+        float relief = (texture2D(uData, vU - vec2(e.x, -e.y)).r - texture2D(uData, vU + vec2(e.x, -e.y)).r) * (1. - d.g) * uReady;
+        vec3 n = normalize(vN), v = normalize(vV), sun = normalize(vec3(-.12, .38, .92));
+        float l = dot(n, sun), round = 1. - uFlat;
+        float light = mix(smoothstep(-.12, .75, l), .78, uFlat);
+        vec3 c = day * (light * 1.15 + .02) * (1. + relief * 2.4);
+        c += vec3(1., .72, .36) * pow(d.b, 1.6) * 1.5 * (1. - smoothstep(.05, .5, l)) * round;
+        c += vec3(1., .86, .62) * pow(max(dot(reflect(-sun, n), v), 0.), 28.) * d.g * .28 * round;
+        float rim = pow(1. - max(dot(n, v), 0.), 3.2);
+        c = mix(c, vec3(.16, .36, .85) * (.25 + light), rim * .7 * round);
+        // The flat map melts into the page at its edges and leaves out the poles
+        float edge = smoothstep(0., .035, vS.x) * smoothstep(1., .965, vS.x) * smoothstep(.18, .235, vS.y) * smoothstep(.965, .9, vS.y);
+        c = mix(c, vec3(.0015, .003, .0103), (1. - edge) * uFlat);
+        gl_FragColor = vec4(c, 1.);
+        #include <colorspace_fragment>
+      }`
+  }));
+  world.frustumCulled = false;
+  globe.add(world);
+  const air = new THREE.Mesh(new THREE.SphereGeometry(1.05, 96, 64), new THREE.ShaderMaterial({
+    uniforms: { uFlat }, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: 'varying vec3 vN, vV; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
-    fragmentShader: `varying vec3 vN, vV; void main(){ float f = pow(1. - max(dot(vN, vV), 0.), 2.6);
-      vec3 c = vec3(.006,.013,.045) + vec3(.02,.04,.12) * max(dot(vN, normalize(vec3(-.5,.6,.7))), 0.) + vec3(.75,.5,.16) * f * .6;
-      gl_FragColor = vec4(c, 1.);
+    fragmentShader: `uniform float uFlat; varying vec3 vN, vV; void main(){ float f = clamp(-dot(normalize(vN), normalize(vV)), 0., 1.);
+      gl_FragColor = vec4(vec3(.22, .48, 1.) * pow(f, 3.) * 16. * pow(1. - uFlat, 4.), 1.);
       #include <colorspace_fragment>
     }`
-  })));
-  const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.0072, 6), new THREE.MeshBasicMaterial({ color: 0xc79f45 }), land.length / 2);
-  {
-    const n = land.length / 2;
-    const o = new THREE.Object3D();
-    for (let i = 0; i < n; i++) {
-      o.position.copy(toVec(land[i * 2] / 10, land[i * 2 + 1] / 10));
-      o.lookAt(o.position.clone().multiplyScalar(2));
-      o.updateMatrix();
-      dots.setMatrixAt(i, o.matrix);
-    }
-    dots.frustumCulled = false;
-    globe.add(dots);
-  }
-  // Real Earth: NASA satellite imagery with relief, ocean glint and city lights towards the night edge.
-  // The dotted globe stays underneath until the pictures have arrived.
-  let earthAsked = false;
+  }));
+  gScene.add(air);
+
+  // Points: a solid dot with a ring, readable on land and sea
+  const dotMap = sign(64, 64, (g) => {
+    g.fillStyle = 'rgba(4,8,26,.85)'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 19, 0, 7); g.fill();
+  });
+  const point = (color, size, map = dotMap, add = false) => {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, color, transparent: true, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    s.scale.setScalar(size);
+    s.userData.size = size;
+    s.renderOrder = 3;
+    globe.add(s);
+    return s;
+  };
+  const portDots = PORTS.map((p) => ({ p, s: point(0xffffff, 0.05) }));
+  const fromDot = point(0xff8a5b, 0.07);
+  const runner = point(0xffffff, 0.15, glow, true);
+
+  // Real imagery and the routes are prepared shortly before the section comes into view
+  const routes = {};
+  let asked = false;
   function loadEarth() {
-    if (earthAsked) return;
-    earthAsked = true;
+    if (asked) return;
+    asked = true;
+    for (const from of ['ningbo', 'guangzhou']) for (const p of PORTS) {
+      const path = route(from, p.id);
+      const tube = (pts, r) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'centripetal'), 170, r, 5);
+      const geo = tube(path.map(([a, b]) => toVec(a, b, 1.008)), 0.0042);
+      geo.morphAttributes.position = [tube(path.map(([a, b]) => toFlat(a, b, 0.008)), 0.0066).attributes.position];
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xf2cf7a, transparent: true, opacity: 0.5, depthWrite: false }));
+      mesh.frustumCulled = false;
+      mesh.visible = false;
+      mesh.renderOrder = 1;
+      globe.add(mesh);
+      routes[`${from}-${p.id}`] = { mesh, path, from, port: p.id, count: geo.index.count };
+    }
+    setRoute(G.hub, G.port);
     const loader = new THREE.TextureLoader();
     const big = !small && renderer.capabilities.maxTextureSize >= 4096;
     Promise.all([loader.loadAsync(big ? 'assets/earth-day.jpg' : 'assets/earth-day-small.jpg'), loader.loadAsync('assets/earth-data.jpg')]).then(([day, data]) => {
       for (const t of [day, data]) { t.anisotropy = 8; t.wrapS = THREE.RepeatWrapping; }
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.ShaderMaterial({
-        uniforms: { uDay: { value: day }, uData: { value: data } },
-        vertexShader: `varying vec2 vU; varying vec3 vN, vV;
-          void main(){ vU = uv; vec4 p = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }`,
-        fragmentShader: `uniform sampler2D uDay, uData; varying vec2 vU; varying vec3 vN, vV;
-          void main(){
-            vec3 raw = texture2D(uDay, vU).rgb;
-            vec3 day = pow(raw, vec3(2.2)) * 1.75;
-            vec3 d = texture2D(uData, vU).rgb;
-            vec2 e = vec2(1. / 2048., 1. / 1024.) * 1.2;
-            float relief = (texture2D(uData, vU - vec2(e.x, -e.y)).r - texture2D(uData, vU + vec2(e.x, -e.y)).r) * (1. - d.g);
-            vec3 n = normalize(vN), v = normalize(vV), sun = normalize(vec3(-.12, .38, .92));
-            float l = dot(n, sun);
-            float light = smoothstep(-.12, .75, l);
-            vec3 c = day * (light * 1.15 + .02) * (1. + relief * 2.4);
-            c += vec3(1., .72, .36) * pow(d.b, 1.6) * 1.5 * (1. - smoothstep(.05, .5, l));
-            float glint = pow(max(dot(reflect(-sun, n), v), 0.), 28.);
-            c += vec3(1., .86, .62) * glint * d.g * .28;
-            float rim = pow(1. - max(dot(n, v), 0.), 3.2);
-            c = mix(c, vec3(.16, .36, .85) * (.25 + light), rim * .7);
-            gl_FragColor = vec4(c, 1.);
-            #include <colorspace_fragment>
-          }`
-      }));
-      mesh.rotation.y = -Math.PI / 2;
-      globe.add(mesh);
-      const air = new THREE.Mesh(new THREE.SphereGeometry(1.05, 96, 64), new THREE.ShaderMaterial({
-        side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-        vertexShader: 'varying vec3 vN, vV; void main(){ vec4 p = modelViewMatrix * vec4(position,1.); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }',
-        fragmentShader: `varying vec3 vN, vV; void main(){ float f = clamp(-dot(normalize(vN), normalize(vV)), 0., 1.);
-          gl_FragColor = vec4(vec3(.22, .48, 1.) * pow(f, 3.) * 16., 1.);
-          #include <colorspace_fragment>
-        }`
-      }));
-      gScene.add(air);
-      dots.visible = false;
+      world.material.uniforms.uDay.value = day;
+      world.material.uniforms.uData.value = data;
+      world.material.uniforms.uReady.value = 1;
       dirty = true;
     }).catch((err) => console.warn('Earth imagery unavailable:', err));
   }
-  const HUBS = { yiwu: [29.31, 120.07], ningbo: [29.87, 121.54], hangzhou: [30.27, 120.15], guangzhou: [23.13, 113.26] };
-  const TANGER = [35.89, -5.5], CASA = [33.6, -7.62];
-  const COMMON = [[15, 113], [8, 108], [1.6, 104.6], [3, 100.6], [6, 95], [5.4, 80.5], [9, 65], [12.2, 51], [12.6, 43.4], [20, 38.4], [27.4, 34.2], [30, 32.5], [32.2, 31], [34.2, 23], [36, 15.5], [37.7, 10.4], [36.8, 2], [35.95, -4.6], [35.9, -6.3], CASA];
-  const ROUTES = {
-    yiwu: [HUBS.yiwu, HUBS.ningbo, [28, 122.6], [24, 119.6], [20, 116], ...COMMON],
-    ningbo: [HUBS.ningbo, [28, 122.6], [24, 119.6], [20, 116], ...COMMON],
-    hangzhou: [HUBS.hangzhou, HUBS.ningbo, [28, 122.6], [24, 119.6], [20, 116], ...COMMON],
-    guangzhou: [HUBS.guangzhou, [21.6, 113.9], ...COMMON]
-  };
-  const marker = (color, size) => {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    s.scale.setScalar(size);
-    globe.add(s);
-    return s;
-  };
-  const hubMark = marker(0xffd98a, 0.13);
-  const casaMark = marker(0xff9a6b, 0.13);
-  marker(0xff9a6b, 0.09).position.copy(toVec(...TANGER, 1.008));
-  casaMark.position.copy(toVec(...CASA, 1.008));
-  const runner = marker(0xffffff, 0.1);
-  const routes = {};
-  for (const [k, pts] of Object.entries(ROUTES)) {
-    const base = new THREE.CatmullRomCurve3(pts.map((p) => toVec(...p)), false, 'centripetal');
-    const curve = new THREE.CatmullRomCurve3(base.getPoints(260).map((p) => p.normalize().multiplyScalar(1.007)));
-    const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 420, 0.0046, 6), new THREE.MeshBasicMaterial({ color: 0xffb347 }));
-    mesh.visible = false;
-    globe.add(mesh);
-    routes[k] = { curve, mesh, count: mesh.geometry.index.count };
-  }
-  const G = { hub: 'yiwu', lat: 20, lon: 62, tLat: 20, tLon: 62, dist: 1, tDist: 1, start: 0, drag: null };
-  let settle = 0;
-  function overview() { G.tLat = 20; G.tLon = 60; G.tDist = 1; }
-  function setHub(k) {
-    G.hub = k;
-    for (const [n, r] of Object.entries(routes)) r.mesh.visible = n === k;
-    hubMark.position.copy(toVec(...HUBS[k], 1.008));
+
+  const mapArea = document.getElementById('mapArea');
+  const G = { hub: 'yiwu', port: 'rotterdam', view: 'map', m: 0, lat: 22, lon: 70, tLat: 22, tLon: 70, start: 0, drag: null };
+  function setRoute(hub, port) {
+    G.hub = hub; G.port = port;
+    const from = HUBS[hub].port;
+    for (const r of Object.values(routes)) {
+      const on = r.port === port;
+      r.mesh.visible = r.from === from;
+      r.mesh.material.color.set(on ? 0xff7d45 : 0xf2cf7a);
+      r.mesh.material.opacity = on ? 1 : 0.42;
+      r.mesh.renderOrder = on ? 2 : 1;
+      r.mesh.geometry.setDrawRange(0, Infinity);
+    }
+    portDots.forEach(({ p, s }) => { s.material.color.set(p.id === port ? 0xffc53d : 0xffffff); s.userData.size = p.id === port ? 0.08 : 0.05; });
+    // On the globe, turn so that the middle of the route faces the reader
+    const path = route(from, port), mid = path[Math.floor(path.length / 2)];
+    G.tLat = clamp(mid[0] + 8, -30, 40); G.tLon = mid[1];
+    while (G.tLon - G.lon > 180) G.tLon -= 360;
+    while (G.tLon - G.lon < -180) G.tLon += 360;
     G.start = clock;
-    clearTimeout(settle);
-    if (reduced.matches) { overview(); G.lat = G.tLat; G.lon = G.tLon; dirty = true; return; }
-    G.tLat = HUBS[k][0]; G.tLon = HUBS[k][1] - 4; G.tDist = 0.78;
-    settle = setTimeout(overview, 1500);
     dirty = true;
   }
-
-  const touch = document.getElementById('globeTouch');
-  touch.addEventListener('pointerdown', (e) => {
+  function setView(view) { G.view = view; mapArea.classList.toggle('turn', view === 'globe'); dirty = true; }
+  mapArea.addEventListener('pointerdown', (e) => {
+    if (G.view !== 'globe') return;
     G.drag = [e.clientX, e.clientY, G.lon, G.lat];
-    clearTimeout(settle);
-    touch.setPointerCapture(e.pointerId);
+    mapArea.setPointerCapture(e.pointerId);
   });
-  touch.addEventListener('pointermove', (e) => {
+  mapArea.addEventListener('pointermove', (e) => {
     if (!G.drag) return;
-    G.tLon = G.drag[2] - (e.clientX - G.drag[0]) * 0.28;
-    G.tLat = clamp(G.drag[3] + (e.clientY - G.drag[1]) * 0.18, -50, 65);
+    G.tLon = G.drag[2] - (e.clientX - G.drag[0]) * 0.4;
+    G.tLat = clamp(G.drag[3] + (e.clientY - G.drag[1]) * 0.25, -60, 70);
     dirty = true;
   });
-  for (const ev of ['pointerup', 'pointercancel']) touch.addEventListener(ev, () => { G.drag = null; });
-
-  const pins = [
-    [document.getElementById('pinHub'), () => toVec(...HUBS[G.hub]), 14, -26],
-    [document.getElementById('pinTanger'), () => toVec(...TANGER), 12, -30],
-    [document.getElementById('pinCasa'), () => toVec(...CASA), 12, 6]
-  ];
+  for (const ev of ['pointerup', 'pointercancel']) mapArea.addEventListener(ev, () => { G.drag = null; });
+  const names = [...document.querySelectorAll('#mapLabels [data-port]')].map((el) => [el, PORTS.find((p) => p.id === el.dataset.port)]);
+  const fromLabel = document.getElementById('fromLabel');
 
   /* ================= Layout and loop ================= */
   const voyage = document.getElementById('voyage');
-  const globeEl = document.getElementById('usines');
+  const globeEl = document.getElementById('reseau');
   const stages = [...voyage.querySelectorAll('.stage')];
   let marks = [], W = 1, H = 1, clock = 0, last = 0, u = 0, side = 1, dirty = true, running = false, lost = false;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
@@ -1146,38 +1147,57 @@ export function createWorld({ canvas, onVoyage, reduced }) {
   }
 
   function drawGlobe(dt) {
+    const a = mapArea.getBoundingClientRect(), narrow = W < 820;
     const k = reduced.matches ? 1 : 1 - Math.exp(-dt * 3);
+    const wantFlat = G.view === 'map' && a.top + a.height / 2 < innerHeight * 0.85 ? 1 : 0;
+    G.m = reduced.matches ? wantFlat : clamp(G.m + Math.sign(wantFlat - G.m) * dt * 0.75, 0, 1);
+    const m = smoothstep(G.m, 0, 1);
+    uFlat.value = m;
+    air.visible = m < 0.9;
     G.lat += (G.tLat - G.lat) * k;
     G.lon += (G.tLon - G.lon) * k;
-    G.dist += (G.tDist - G.dist) * k;
-    globe.rotation.set(degToRad(G.lat), -degToRad(G.lon), 0);
-    const narrow = W < 820;
-    const rtl = document.documentElement.dir === 'rtl' ? -1 : 1;
-    gCam.position.z = (narrow ? Math.max(4.1, 2.35 / (W / H) + 0.6) : clamp(6.6 / (W / H), 4.15, 5.4)) * G.dist;
-    // Travel with the section so the globe never sits behind neighbouring text
-    const r = globeEl.getBoundingClientRect();
-    const off = narrow ? clamp(-r.top, -H, H) : (H / 2 - (r.top + r.height / 2)) * 0.35;
-    if (narrow) gCam.setViewOffset(W, H, 0, H * 0.2 + off, W, H);
-    else gCam.setViewOffset(W, H, -W * (W < 1240 ? 0.25 : 0.21) * rtl, off, W, H);
+    const turn = THREE.MathUtils.euclideanModulo(G.lon + 180, 360) - 180;
+    globe.rotation.set(degToRad(G.lat) * (1 - m), -degToRad(turn) * (1 - m), 0);
+
+    // Fit the map, or the globe, inside its area of the page
+    const t = Math.tan(degToRad(17));
+    const flat = (H * FW) / (2 * t * a.width * (narrow ? 1.06 : 1.02));
+    const ball = ((H * 2.1) / (2 * t * a.height * 0.96)) * 1.02;
+    gCam.position.z = lerp(ball, flat, m);
+    gCam.setViewOffset(W, H, W / 2 - (a.left + a.width / 2), H / 2 - (a.top + a.height / 2), W, H);
     gCam.updateProjectionMatrix();
-    const age = clock - G.start;
-    const draw = reduced.matches ? 1 : clamp((age - 0.7) / 3.2, 0, 1);
-    const R = routes[G.hub];
-    R.mesh.geometry.setDrawRange(0, Math.floor((R.count * draw) / 36) * 36);
-    const run = reduced.matches ? 0.55 : draw < 1 ? draw : ((age - 3.9) / 14) % 1;
-    runner.position.copy(R.curve.getPointAt(run)).multiplyScalar(1.003);
-    casaMark.scale.setScalar(0.13 + (reduced.matches ? 0 : Math.sin(clock * 2.4) * 0.025));
     globe.updateMatrixWorld();
     gCam.updateMatrixWorld();
-    for (const [el, at, dx, dy] of pins) {
-      tmp.copy(at()).applyMatrix4(globe.matrixWorld);
-      const front = tmp.dot(gCam.position) > 1.02;
-      tmp.project(gCam);
-      const x = (tmp.x * 0.5 + 0.5) * W, y = (0.5 - tmp.y * 0.5) * H;
-      el.style.opacity = front && y > r.top && y < r.bottom ? 1 : 0;
-      const w = el.offsetWidth;
-      el.style.transform = `translate(${clamp(x + dx, 8, Math.max(8, W - w - 8))}px, ${y + dy}px)`;
+
+    const px = (2 * t * gCam.position.z) / H; // size of one pixel, to keep points the same size on screen
+    const size = (s, v) => s.scale.setScalar(v * 260 * px * (narrow ? 0.8 : 1));
+    for (const { p, s } of portDots) { place(s.position, p.at[0], p.at[1], 0.012, m); size(s, s.userData.size); }
+    place(fromDot.position, ...HUBS[G.hub].at, 0.014, m);
+    size(fromDot, 0.07);
+
+    const R = routes[`${HUBS[G.hub].port}-${G.port}`];
+    runner.visible = !!R;
+    if (R) {
+      const age = clock - G.start, n = R.path.length - 1;
+      const draw = reduced.matches ? 1 : clamp(age / 2.2, 0, 1);
+      R.mesh.geometry.setDrawRange(0, Math.floor((R.count * draw) / 30) * 30);
+      const at = (reduced.matches ? 0.5 : draw < 1 ? draw : ((age - 2.2) / 11) % 1) * n, i = Math.min(n - 1, Math.floor(at));
+      place(runner.position, lerp(R.path[i][0], R.path[i + 1][0], at - i), lerp(R.path[i][1], R.path[i + 1][1], at - i), 0.014, m);
+      size(runner, 0.15);
+      for (const r of Object.values(routes)) if (r.mesh.visible) r.mesh.morphTargetInfluences[0] = m;
     }
+    const write = (el, lat, lon, side) => {
+      place(tmp, lat, lon, 0, m).applyMatrix4(globe.matrixWorld);
+      const front = m > 0.5 || tmp.dot(gCam.position) > 1.05;
+      tmp.project(gCam);
+      const x = (tmp.x * 0.5 + 0.5) * W, y = (0.5 - tmp.y * 0.5) * H, w = el.offsetWidth, h = el.offsetHeight;
+      el.style.opacity = front && y > a.top - 20 && y < a.bottom + 20 ? 1 : 0;
+      const left = side === 'left' ? x - w - 11 : side === 'below' ? x - w / 2 : x + 11;
+      const top = side === 'below' ? y + 11 : y - h / 2;
+      el.style.transform = `translate(${clamp(left, 6, Math.max(6, W - w - 6)).toFixed(1)}px, ${top.toFixed(1)}px)`;
+    };
+    for (const [el, p] of names) write(el, p.at[0], p.at[1], p.label);
+    write(fromLabel, ...HUBS[G.hub].at, 'right');
     renderer.render(gScene, gCam);
   }
 
@@ -1213,8 +1233,8 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     const v = voyage.getBoundingClientRect(), g = globeEl.getBoundingClientRect();
     const next = v.bottom > 0 ? 'voyage' : g.top < innerHeight && g.bottom > 0 ? 'globe' : '';
     if (next !== mode) {
-      if (next === 'globe') setHub(G.hub);
-      if (mode === 'globe') pins.forEach(([el]) => { el.style.opacity = 0; });
+      if (next === 'globe') G.start = clock;
+      if (mode === 'globe') [...names.map(([el]) => el), fromLabel].forEach((el) => { el.style.opacity = 0; });
       if (next !== 'voyage') onVoyage(u, 30, false);
       mode = next;
       dirty = true;
@@ -1257,5 +1277,5 @@ export function createWorld({ canvas, onVoyage, reduced }) {
     const next = () => { if (!list.length || lost) return; renderer.initTexture(list.pop()); idle(next); };
     idle(next);
   }).catch(() => {});
-  return { setHub, measure };
+  return { setRoute, setView, measure };
 }

@@ -1,6 +1,6 @@
 // Tarifs utilisés par le simulateur de devis.
 //
-// Tous les montants sont en dirhams (MAD). Remplacez null par votre tarif, par exemple : lclParM3: 1200
+// Tous les montants sont en dollars américains (USD). Remplacez null par votre tarif, par exemple : lclParM3: 1200
 // Tant qu'une valeur reste à null, le devis affiche « À confirmer » et aucun prix n'est inventé.
 
 export const tarifs = {
